@@ -43,7 +43,7 @@ tr.hot td{background:#fff0ef}
 .bars .b{display:flex;align-items:center;gap:8px;margin:3px 0}.bars .b span:first-child{width:70px}.bars .bar{height:20px;border-radius:4px}
 .chk{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #e3e7ec}.chk .ic{font-size:24px;width:30px;text-align:center}
 .chk.okk .ic{color:var(--green)}.chk.wrn .ic{color:#c77700}.chk.bad .ic{color:var(--red)}
-footer{position:fixed;right:14px;bottom:6px;color:#8592a0;font-size:15px}
+footer{position:fixed;right:14px;bottom:6px;color:#8592a0;font-size:15px;display:flex;gap:10px;align-items:center}footer .bugbtn{font:inherit;font-size:15px;padding:3px 10px;border-radius:8px;border:1px solid #c9d2dc;background:#fff;color:#44515f;cursor:pointer}footer .bugbtn:hover{background:#fff4d6}
 #overlay{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;z-index:50}
 #overlay.on{display:flex}
 .modal{background:#fff;border-radius:14px;padding:18px 22px;max-width:760px;width:94%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -78,7 +78,7 @@ footer{position:fixed;right:14px;bottom:6px;color:#8592a0;font-size:15px}
 <script>
 "use strict";
 /* ================= ค่าคงที่ ================= */
-const VER = "1.0.0", SCHEMA = 1, AUTHOR = "ครูบุ๊ก ธีรพัฒน์";
+const VER = "1.0.1", SCHEMA = 1, AUTHOR = "ครูบุ๊ก ธีรพัฒน์";
 const DATAFILE = "ค่าเทอมค้าง.json", DATADIR = "ข้อมูล", BAKDIR = "สำรอง", EXPDIR = "ส่งออก";
 const COLS = ["rooms", "students", "charges", "payments"];
 const MON = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
@@ -683,6 +683,7 @@ const PAGES = [
 function render() {
   const a = document.activeElement; const fid = a && a.id; const sel = fid && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
   const app = $("#app");
+  if (!$("footer")) document.body.insertAdjacentHTML("beforeend", `<footer><button class="bugbtn" data-act="bug" title="แจ้งปัญหาหรือข้อเสนอแนะถึงผู้จัดทำ">🐞 แจ้งปัญหา</button><span>รุ่น ${VER} • จัดทำโดย ${AUTHOR}</span></footer>`);
   if (S.mode === "none") { app.innerHTML = pageStart(); const b = banners(); if (b) app.querySelector("main").insertAdjacentHTML("afterbegin", b); return; }
   const nav = `<nav><h1>📒 ค่าเทอมค้าง</h1>${PAGES.map(([k, t]) => k === "grp" ? `<div class="grp">${t}</div>` : `<button class="${V.page === k ? "on" : ""}" data-act="go" data-p="${k}">${t}</button>`).join("")}
     <div class="grp">สถานะ</div><div style="padding:0 12px;font-size:16px;color:#cfdbe7">${statusText()}</div>
@@ -690,7 +691,6 @@ function render() {
   let body = "";
   try { body = (PAGE_FN[V.page] || pageHome)(); } catch (e) { S.lastErr = e.message; body = `<div class="banner err">เกิดข้อผิดพลาด: ${esc(e.message)}</div>`; console.error(e); }
   app.innerHTML = nav + `<main>${banners()}${body}</main>`;
-  if (!$("footer")) document.body.insertAdjacentHTML("beforeend", `<footer>รุ่น ${VER} • จัดทำโดย ${AUTHOR}</footer>`);
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
 }
 function statusText() {
@@ -957,8 +957,64 @@ function editPay(id) {
   $("#mDelP").onclick = () => { if (!confirm("ลบรายการรับเงินนี้? (กู้คืนได้ที่ถังขยะ)")) return; closeModal(); commit([removeRec("payments", id)], "ลบแล้ว"); };
 }
 
+
+/* ================= แจ้งปัญหา → Google Sheet (Apps Script Web App) ================= */
+// ส่งเฉพาะข้อความที่ผู้ใช้พิมพ์ + ข้อมูลเทคนิค (ไม่ส่งชื่อนักเรียน ยอดเงิน หรือข้อมูลโรงเรียน)
+const BUG_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbzzLRBkviDWbu8ZKM3Dpg2LSIdToS13mdKi1Nfs7U7s2s0oFVvVNoPvq0toftsu2wLD/exec";
+const bugURL = () => localStorage.getItem("feeapp-bug-url") || BUG_URL_DEFAULT;
+const ERRLOG = [];
+function logErr(m) { m = String(m || "").slice(0, 300); if (!m) return; ERRLOG.push(new Date().toLocaleTimeString("th-TH") + " " + m); if (ERRLOG.length > 8) ERRLOG.shift(); }
+window.addEventListener("error", e => logErr(e.message + (e.lineno ? ` (บรรทัด ${e.lineno})` : "")));
+window.addEventListener("unhandledrejection", e => logErr("promise: " + (e.reason && e.reason.message || e.reason)));
+function deviceId() { let d = localStorage.getItem("feeapp-device"); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem("feeapp-device", d); } return d; }
+function bugTech() {
+  const ua = navigator.userAgent, br = /Edg\//.test(ua) ? "Edge " + (ua.match(/Edg\/(\d+)/) || [])[1] : /Chrome\//.test(ua) ? "Chrome " + (ua.match(/Chrome\/(\d+)/) || [])[1] : ua.slice(0, 60);
+  const mode = { folder: "โฟลเดอร์", local: "เก็บในเบราว์เซอร์", demo: "ทดลอง", none: "ยังไม่เปิดข้อมูล" }[S.mode] || S.mode;
+  const errs = [...ERRLOG]; if (S.lastErr && !/^ข้อผิดพลาด: /.test(S.lastErr)) errs.push("สถานะ: " + S.lastErr); if (S.unreadable) errs.push("อ่านไฟล์ข้อมูลไม่ได้");
+  return { ver: VER, page: S.mode === "none" ? "หน้าเริ่ม" : ((PAGES.find(x => x[0] === V.page) || [])[1] || V.page).replace(/^\S+\s/, ""), mode, browser: br, os: /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : navigator.platform, screen: `${screen.width}x${screen.height}`, device: deviceId(), errors: errs.join(" | ") };
+}
+function bugText(r) { const t = r.tech; return `[แจ้งปัญหา โปรแกรมค่าเทอมค้าง]\nผู้แจ้ง: ${r.name || "-"}\nประเภท: ${r.kind}\n${r.msg}\n---\nรุ่น ${t.ver} • หน้า ${t.page} • ${t.mode} • ${t.browser} • ${t.os} • ${t.screen}${t.errors ? "\nข้อผิดพลาด: " + t.errors : ""}`; }
+function showBug() {
+  const t = bugTech(), has = !!bugURL();
+  modal(`<h3>🐞 แจ้งปัญหา / ข้อเสนอแนะ</h3>
+  <div class="row"><label>ประเภท <select id="bKind"><option>โปรแกรมทำงานผิด / ขึ้นข้อผิดพลาด</option><option>ตัวเลข/ยอดเงินไม่ถูก</option><option>ใช้งานยาก / อยากให้ปรับ</option><option>อยากได้ความสามารถใหม่</option><option>อื่น ๆ</option></select></label>
+  <label>ชื่อผู้แจ้ง <input id="bName" style="width:200px" maxlength="60" value="${esc(localStorage.getItem("feeapp-bug-name") || "")}" placeholder="(ไม่ใส่ก็ได้)"></label></div>
+  <div style="margin-top:8px">เกิดอะไรขึ้น / ทำอะไรอยู่ตอนนั้น</div>
+  <textarea id="bMsg" maxlength="2000" style="width:100%;height:130px;font:inherit;font-size:18px;box-sizing:border-box" placeholder="เช่น กดบันทึกรับเงินหน้า ... แล้วขึ้นว่า ..."></textarea>
+  <div class="banner info" style="font-size:16px">🔒 ระบบจะส่งเฉพาะข้อความข้างบน และข้อมูลเทคนิคด้านล่าง — <b>ไม่ส่ง</b>ชื่อนักเรียน ยอดเงิน หรือข้อมูลโรงเรียน ถ้าจะยกตัวอย่าง ให้บอกเป็นห้อง/เลขที่แทนชื่อ
+  <div class="mute" style="margin-top:4px">รุ่น ${esc(t.ver)} • หน้า ${esc(t.page)} • ${esc(t.mode)} • ${esc(t.browser)} • ${esc(t.os)} • จอ ${esc(t.screen)}${t.errors ? `<br>ข้อผิดพลาดล่าสุด: ${esc(t.errors)}` : ""}</div></div>
+  ${has ? "" : `<div class="banner warn" style="font-size:16px">ยังไม่ได้ตั้งค่าที่ส่งรายงาน — กด "คัดลอกข้อความ" แล้วส่งทาง LINE ถึงผู้จัดทำแทน</div>`}
+  <div class="row" style="margin-top:10px">${has ? `<button class="btn g" data-act="bugSend">📨 ส่งรายงาน</button>` : ""}<button class="btn w" data-act="bugCopy">📋 คัดลอกข้อความ</button><button class="btn w" data-act="close">ยกเลิก</button></div>`);
+  setTimeout(() => $("#bMsg")?.focus(), 40);
+}
+function bugRead() {
+  const msg = ($("#bMsg").value || "").trim(); if (msg.length < 5) { toast("พิมพ์รายละเอียดปัญหาก่อน (อย่างน้อย 5 ตัวอักษร)"); $("#bMsg").focus(); return null; }
+  const name = ($("#bName").value || "").trim(); localStorage.setItem("feeapp-bug-name", name);
+  return { kind: $("#bKind").value, name, msg, tech: bugTech(), at: new Date().toISOString() };
+}
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove(); return ok; }
+}
+async function bugCopy(r) { r = r || bugRead(); if (!r) return; const ok = await copyText(bugText(r)); toast(ok ? "คัดลอกแล้ว — นำไปวางส่งทาง LINE ได้เลย" : "คัดลอกไม่ได้ — ลองเลือกข้อความแล้วกด Ctrl+C"); if (ok) closeModal(); }
+async function bugSend() {
+  const r = bugRead(); if (!r) return;
+  const btn = document.querySelector('[data-act="bugSend"]'); if (btn) { btn.disabled = true; btn.textContent = "กำลังส่ง..."; }
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+  try {
+    await fetch(bugURL(), { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ app: "feeapp" }, r)), signal: ctl.signal });
+    clearTimeout(tm);
+    modal(`<h3>✅ ส่งรายงานแล้ว</h3><div>ขอบคุณครับ ผู้จัดทำจะได้รับรายงานนี้ใน Google Sheet</div><br><div class="row"><button class="btn" data-act="close">ปิด</button></div>`);
+  } catch (e) {
+    clearTimeout(tm); window._bugPending = r;
+    modal(`<h3>❌ ส่งรายงานไม่สำเร็จ</h3><div>สาเหตุ: ${esc(e.name === "AbortError" ? "หมดเวลาเชื่อมต่อ" : "เชื่อมต่ออินเทอร์เน็ตไม่ได้")}</div><div class="mute">กดคัดลอกข้อความแล้วส่งทาง LINE แทนได้</div><br>
+    <div class="row"><button class="btn" data-act="bugCopyPending">📋 คัดลอกข้อความ</button><button class="btn w" data-act="close">ปิด</button></div>`);
+  }
+}
+
 /* ================= การกดปุ่ม (event delegation) ================= */
 const ACT = {
+  bug: () => showBug(), bugSend: () => bugSend(), bugCopy: () => bugCopy(), bugCopyPending: () => bugCopy(window._bugPending),
   checkUpd: () => checkUpdate(true), showUpd: () => showUpdateOffer(), doUpd: () => doUpdate(), dlUpd: () => downloadUpdate(),
   skipUpd: () => { UPD.skipped = true; closeModal(); render(); }, dismissStale: () => { localStorage.removeItem("feeapp-updated"); UPD.stale = null; render(); },
   go: e => { V.page = e.dataset.p; V.letOnly = ""; render(); window.scrollTo(0, 0); },
