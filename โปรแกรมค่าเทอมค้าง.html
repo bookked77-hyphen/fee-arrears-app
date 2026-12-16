@@ -78,7 +78,7 @@ footer{position:fixed;right:14px;bottom:6px;color:#8592a0;font-size:15px;display
 <script>
 "use strict";
 /* ================= ค่าคงที่ ================= */
-const VER = "1.0.1", SCHEMA = 1, AUTHOR = "ครูบุ๊ก ธีรพัฒน์";
+const VER = "1.0.2", SCHEMA = 1, AUTHOR = "ครูบุ๊ก ธีรพัฒน์";
 const DATAFILE = "ค่าเทอมค้าง.json", DATADIR = "ข้อมูล", BAKDIR = "สำรอง", EXPDIR = "ส่งออก";
 const COLS = ["rooms", "students", "charges", "payments"];
 const MON = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
@@ -500,9 +500,10 @@ async function doUpdate() {
     localStorage.setItem("feeapp-updated", JSON.stringify({ ver: v.ver, from: VER, file: name, dir: S.dir.name, at: nowISO() }));
     modal(`<h3>✅ อัปเดตเป็นรุ่น ${esc(v.ver)} แล้ว</h3>
       <div>ไฟล์ที่อัปเดต: <b>${esc(name)}</b><br>ในโฟลเดอร์: <b>${esc(S.dir.name)}</b><br>สำรองรุ่นเดิมไว้ที่: ${PROGBAK}/${esc(bakName)}</div>
-      <div class="banner warn" style="margin-top:10px">👉 <b>ปิดหน้านี้ แล้วเปิดไฟล์ "${esc(name)}" ในโฟลเดอร์ "${esc(S.dir.name)}" ใหม่</b> จึงจะได้รุ่นใหม่<br>(หน้าที่เปิดอยู่ตอนนี้ยังเป็นรุ่นเดิม ใช้ต่อได้ แต่ไม่มีของใหม่)</div>
-      <br><button class="btn" data-act="close">เข้าใจแล้ว</button>`);
-    UPD.done = v.ver;
+      <div class="banner warn" style="margin-top:10px">👉 หน้าที่เปิดอยู่ตอนนี้ยังเป็นรุ่นเดิม — กด <b>"เปิดรุ่นใหม่ทันที"</b> หรือ <b>"ปิดโปรแกรม"</b> แล้วเปิดไฟล์ "${esc(name)}" ในโฟลเดอร์ "${esc(S.dir.name)}" ใหม่</div>
+      <div id="updCloseMsg"></div>
+      <div class="row" style="margin-top:12px"><button class="btn g" data-act="updReload">🔄 เปิดรุ่นใหม่ทันที</button><button class="btn r" data-act="updQuit">✖ ปิดโปรแกรม</button><button class="btn w" data-act="close">ใช้ต่อก่อน</button></div>`);
+    UPD.done = v.ver; render();
   } catch (e) { updProgress(step, e.message); }
   finally { UPD.busy = false; }
 }
@@ -513,6 +514,13 @@ async function downloadUpdate() {
     download(v.file || PROGFILE, new Blob([bytes], { type: "text/html" }));
     modal(`<h3>ดาวน์โหลดรุ่น ${esc(v.ver)} แล้ว</h3><div>นำไฟล์ <b>${esc(v.file || PROGFILE)}</b> จากโฟลเดอร์ Downloads ไปวางทับไฟล์โปรแกรมเดิมในโฟลเดอร์ของโปรแกรม แล้วเปิดใหม่<br><span class="mute">อย่าเปิดใช้จาก Downloads โดยตรง</span></div><br><button class="btn" data-act="close">ปิด</button>`);
   } catch (e) { modal(`<h3>❌ ดาวน์โหลดไม่สำเร็จ</h3><div>${esc(e.message)}</div><br><div class="row"><button class="btn" data-act="dlUpd">ลองอีกครั้ง</button><button class="btn w" data-act="close">ปิด</button></div>`); }
+}
+async function updLeave(quit) {      // บันทึกข้อมูลที่ค้างก่อน แล้วโหลดรุ่นใหม่ / ปิดหน้า
+  try { if (S.dirty || S.saving) { toast("กำลังบันทึกข้อมูลก่อน..."); await saveNow(); } } catch (e) {}
+  if (S.dirty) { $("#updCloseMsg").innerHTML = `<div class="banner err">ยังบันทึกข้อมูลไม่สำเร็จ — ลองกด "บันทึกอีกครั้ง" ก่อนปิด</div>`; return; }
+  if (!quit) return location.reload();
+  window.close();
+  setTimeout(() => { const m = $("#updCloseMsg"); if (m) m.innerHTML = `<div class="banner info">เบราว์เซอร์ไม่อนุญาตให้โปรแกรมปิดตัวเอง — กด <b>Ctrl + W</b> หรือกด ✕ ที่แท็บนี้ แล้วเปิดไฟล์โปรแกรมใหม่ (ข้อมูลบันทึกแล้ว)</div>`; }, 400);
 }
 function staleCheck() {           // เปิดใหม่แล้วยังเป็นรุ่นเดิม = เปิดไฟล์คนละที่
   let u; try { u = JSON.parse(localStorage.getItem("feeapp-updated") || "null"); } catch (e) {}
@@ -1016,6 +1024,7 @@ async function bugSend() {
 const ACT = {
   bug: () => showBug(), bugSend: () => bugSend(), bugCopy: () => bugCopy(), bugCopyPending: () => bugCopy(window._bugPending),
   checkUpd: () => checkUpdate(true), showUpd: () => showUpdateOffer(), doUpd: () => doUpdate(), dlUpd: () => downloadUpdate(),
+  updReload: () => updLeave(false), updQuit: () => updLeave(true),
   skipUpd: () => { UPD.skipped = true; closeModal(); render(); }, dismissStale: () => { localStorage.removeItem("feeapp-updated"); UPD.stale = null; render(); },
   go: e => { V.page = e.dataset.p; V.letOnly = ""; render(); window.scrollTo(0, 0); },
   pick: () => pickFolder(), reopen: () => reopenFolder(), local: () => startLocal(), demo: () => startDemo(),
