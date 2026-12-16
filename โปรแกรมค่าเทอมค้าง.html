@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โปรแกรมเช็คค่าเทอมค้าง</title>
+<style>
+:root{--bg:#e9edf2;--card:#f8f9fb;--line:#cfd6df;--ink:#1d2733;--mute:#5f6b78;--navy:#1f4e78;--red:#c00000;--green:#2e7d32;--pink:#fde2e1;--mint:#e2f0d9;--yel:#fff2cc;--teal:#00897b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"TH Sarabun New","Sarabun","Leelawadee UI",Tahoma,sans-serif;font-size:19px}
+button,input,select,textarea{font:inherit}
+#app{display:flex;min-height:100vh}
+nav{width:230px;background:#1b3550;color:#fff;padding:14px 10px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:23px;margin:4px 8px 14px;line-height:1.15}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#dfe7ef;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:19px}
+nav button:hover{background:#2a4b6d}
+nav button.on{background:#fff;color:#1b3550;font-weight:bold}
+nav .grp{font-size:15px;color:#9fb3c8;margin:12px 12px 2px}
+main{flex:1;padding:18px 26px 60px;min-width:0}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.top h2{margin:0;font-size:30px;color:var(--navy);flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.kpi .l{color:var(--mute)}.kpi .v{font-size:36px;font-weight:bold;line-height:1.1}
+.red{color:var(--red)}.green{color:var(--green)}.mute{color:var(--mute)}.navy{color:var(--navy)}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.15)}.btn.g{background:var(--teal)}.btn.r{background:var(--red)}.btn.w{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.s{padding:2px 10px;font-size:17px}.btn:disabled{opacity:.45;cursor:default}
+input,select,textarea{border:1px solid #aab4c0;border-radius:7px;padding:4px 8px;background:#fff}
+input.big,select.big{font-size:21px;background:var(--yel);border:2px solid #bf9000}
+table.t{border-collapse:collapse;width:100%;background:#fff}
+table.t th{background:var(--navy);color:#fff;padding:5px 8px;font-weight:bold;position:sticky;top:0;cursor:pointer;user-select:none;white-space:nowrap}
+table.t td{border:1px solid #dde3ea;padding:3px 8px;vertical-align:middle}
+table.t td.n,table.t th.n{text-align:right}table.t td.c{text-align:center}
+table.t tr.tot td{background:#d9e1f2;font-weight:bold}
+td.owe{background:var(--pink);color:#9c0006;font-weight:bold}td.ok{background:var(--mint);color:#006100}td.na{color:#aaa}
+tr.hot td{background:#fff0ef}
+.banner{border-radius:10px;padding:8px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.warn{background:#fff4d6;border:1px solid #e0b84a}.banner.err{background:#fde2e1;border:1px solid #e57373}.banner.ok{background:#e2f0d9;border:1px solid #8bc34a}.banner.info{background:#e3eef9;border:1px solid #90b4dc}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:14px}.card{overflow-x:auto}
+.bars .b{display:flex;align-items:center;gap:8px;margin:3px 0}.bars .b span:first-child{width:70px}.bars .bar{height:20px;border-radius:4px}
+.chk{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #e3e7ec}.chk .ic{font-size:24px;width:30px;text-align:center}
+.chk.okk .ic{color:var(--green)}.chk.wrn .ic{color:#c77700}.chk.bad .ic{color:var(--red)}
+footer{position:fixed;right:14px;bottom:6px;color:#8592a0;font-size:15px}
+#overlay{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;z-index:50}
+#overlay.on{display:flex}
+.modal{background:#fff;border-radius:14px;padding:18px 22px;max-width:760px;width:94%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 10px;color:var(--navy);font-size:26px}
+.form{display:grid;grid-template-columns:170px 1fr;gap:8px 12px;align-items:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b3550;color:#fff;padding:8px 18px;border-radius:10px;display:none;z-index:60}
+.pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:16px}.pill.r{background:var(--pink);color:#9c0006}.pill.g{background:var(--mint);color:#006100}.pill.y{background:#fff2cc;color:#7a5a00}
+.letterwrap{background:#fff;padding:10px;border:1px solid var(--line)}
+.letter{font-size:20px;line-height:1.45;padding:10px 26px}
+.letter .hd{text-align:center;font-weight:bold}.letter .t1{font-size:22px}.letter .t2{font-size:24px}
+.letter .cut{border-top:1px dashed #888;margin:10px 0 6px;text-align:center;color:#777;font-size:15px}
+.letter table{border-collapse:collapse;margin:4px 0 4px 40px}.letter td,.letter th{border:1px solid #999;padding:0 10px}
+.sig{display:flex;justify-content:space-around;margin-top:14px;text-align:center}
+#print{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}#app,#overlay,#toast,footer{display:none!important}
+  #print{display:block}
+  #print table.t th{background:#fff;color:#000;border:1px solid #000;position:static}
+  #print table.t{font-size:16px}#print table.t td{border:1px solid #000;white-space:nowrap}#print table.t td.wr{white-space:normal}
+  #print td.owe,#print td.ok,#print tr.hot td,#print tr.tot td{background:#fff;color:#000}
+  .pb{page-break-after:always}
+  .half{height:132mm;overflow:hidden}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="overlay"></div>
+<div id="toast"></div>
+<div id="print"></div>
+<script>
+"use strict";
+/* ================= ค่าคงที่ ================= */
+const VER = "1.0.0", SCHEMA = 1, AUTHOR = "ครูบุ๊ก ธีรพัฒน์";
+const DATAFILE = "ค่าเทอมค้าง.json", DATADIR = "ข้อมูล", BAKDIR = "สำรอง", EXPDIR = "ส่งออก";
+const COLS = ["rooms", "students", "charges", "payments"];
+const MON = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const MONF = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const STATUS = ["เรียนอยู่", "ย้ายออก", "ลาออก", "จบการศึกษา"];
+
+/* ================= state ================= */
+let D = emptyData();                 // ข้อมูล
+const S = { mode: "none", dir: null, dataDir: null, lastMod: 0, dirty: false, saving: false, unreadable: "", dups: [],
+            lastErr: "", savedAt: "", timer: null, pendingName: "", fsOK: "showDirectoryPicker" in window };
+const V = { page: "home", q: "", room: "", stu: "", sort: {}, listRoom: "", listMin: 1, letRoom: "", letPer: 2, letDue: "",
+            letOnly: "", payStu: "", payRoom: "", gridRoom: "", mst: "students", hist: 0 };
+const UNDO = [], REDO = [];
+
+function emptyData() {
+  return { app: "fee-arrears", schema: SCHEMA, savedAt: "", settings: { school: "", financeName: "", financeTitle: "เจ้าหน้าที่การเงิน", directorName: "", directorTitle: "ผู้อำนวยการโรงเรียน", updatedAt: "" },
+           rooms: [], students: [], charges: [], payments: [], deleted: {}, history: [] };
+}
+function normalize(x) {
+  const d = Object.assign(emptyData(), x || {});
+  d.settings = Object.assign(emptyData().settings, d.settings || {});
+  for (const c of COLS) d[c] = Array.isArray(d[c]) ? d[c] : [];
+  d.deleted = d.deleted || {}; d.history = Array.isArray(d.history) ? d.history : [];
+  d.students.forEach(s => { s.status = s.status || "เรียนอยู่"; s.note = s.note || ""; s.no = +s.no || 0; });
+  d.charges.forEach(c => { c.amount = Math.round(+c.amount || 0); c.year = +c.year; c.term = +c.term; c.note = c.note || ""; c.check = c.check || ""; c.level = c.level || ""; });
+  d.payments.forEach(p => { p.amount = Math.round(+p.amount || 0); p.book = p.book || ""; p.receiptNo = String(p.receiptNo ?? ""); p.dateText = p.dateText || ""; p.note = p.note || ""; });
+  d.schema = SCHEMA; d.app = "fee-arrears";
+  return d;
+}
+
+/* ================= เครื่องมือ ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nowISO = () => new Date().toISOString();
+const uid = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const money = st => { const v = (st || 0) / 100; return v.toLocaleString("th-TH", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+const toSt = s => { const v = parseFloat(String(s).replace(/,/g, "")); return isNaN(v) ? NaN : Math.round(v * 100); };
+const termKey = (y, t) => y * 10 + t;
+const termLbl = (y, t, short) => short ? `${t}/${String(y).slice(2)}` : `${t}/${y}`;
+function thDate(iso, full) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  return full ? `${d} ${MONF[m - 1]} ${y + 543}` : `${d} ${MON[m - 1]} ${String(y + 543).slice(2)}`;
+}
+function parseThDate(s) {               // "8/12/2569" "8/12/69" "8 ธ.ค. 69" -> ISO หรือ null
+  s = String(s || "").trim(); if (!s) return null;
+  let d, m, y, a = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (a) { d = +a[1]; m = +a[2]; y = +a[3]; }
+  else { a = s.match(/^(\d{1,2})\s*(\S+?)\s*(\d{2,4})$/); if (!a) return null; d = +a[1]; m = MON.indexOf(a[2]) + 1; if (!m) m = MONF.indexOf(a[2]) + 1; y = +a[3]; if (!m) return null; }
+  if (y < 100) y += 2500; if (y > 2400) y -= 543;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCMonth() !== m - 1 || d < 1) return null;
+  return dt.toISOString().slice(0, 10);
+}
+const todayISO = () => { const t = new Date(); return new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const todayTh = () => { const [y, m, d] = todayISO().split("-").map(Number); return `${d}/${m}/${y + 543}`; };
+function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", ms); }
+function roomSort(a, b) { return String(a).localeCompare(String(b), "th", { numeric: true }); }
+function stableSort(arr, k, dir) {
+  return arr.map((r, i) => [r, i]).sort((A, B) => {
+    let a = A[0][k], b = B[0][k];
+    if (a == null) a = ""; if (b == null) b = "";
+    const c = (typeof a === "number" && typeof b === "number") ? a - b : String(a).localeCompare(String(b), "th", { numeric: true });
+    return c ? c * dir : A[1] - B[1];
+  }).map(x => x[0]);
+}
+
+/* ================= การคำนวณ ================= */
+let CALC = null;
+function calc() {
+  if (CALC) return CALC;
+  const stu = new Map(D.students.map(s => [s.id, s]));
+  const pay = new Map();
+  for (const p of D.payments) { if (!pay.has(p.chargeId)) pay.set(p.chargeId, []); pay.get(p.chargeId).push(p); }
+  const ch = D.charges.map(c => {
+    const ps = pay.get(c.id) || []; const paid = ps.reduce((a, p) => a + p.amount, 0);
+    return Object.assign({}, c, { pays: ps, paid, owed: c.amount - paid, status: paid >= c.amount ? (paid > c.amount ? "จ่ายเกิน" : "จ่ายแล้ว") : paid > 0 ? "จ่ายไม่ครบ" : "ค้าง" });
+  });
+  const byStu = new Map(D.students.map(s => [s.id, []]));
+  for (const c of ch) if (byStu.has(c.studentId)) byStu.get(c.studentId).push(c);
+  for (const arr of byStu.values()) arr.sort((a, b) => termKey(a.year, a.term) - termKey(b.year, b.term));
+  const terms = [...new Set(ch.map(c => termKey(c.year, c.term)))].sort().map(k => ({ y: Math.floor(k / 10), t: k % 10 }));
+  const rows = D.students.map(s => {
+    const cs = byStu.get(s.id) || []; const ow = cs.filter(c => c.owed > 0);
+    return { id: s.id, s, room: s.room, no: s.no, name: s.name, charges: cs, owed: ow.reduce((a, c) => a + c.owed, 0), owedN: ow.length,
+             owedTxt: ow.map(c => termLbl(c.year, c.term, true)).join(", "), owedFull: ow.map(c => termLbl(c.year, c.term)).join(", "),
+             due: cs.reduce((a, c) => a + c.amount, 0), paid: cs.reduce((a, c) => a + c.paid, 0) };
+  }).sort((a, b) => roomSort(a.room, b.room) || a.no - b.no);
+  const rooms = [...new Set([...D.rooms.map(r => r.name), ...D.students.map(s => s.room)])].sort(roomSort);
+  CALC = { stu, ch, byStu, terms, rows, rooms, rowMap: new Map(rows.map(r => [r.id, r])) };
+  return CALC;
+}
+const roomInfo = name => D.rooms.find(r => r.name === name) || { name, teacher: "" };
+
+/* ================= แก้ไขข้อมูล: ทางเดียว ================= */
+function describe(c, r) {
+  if (!r) return "";
+  if (c === "students") return `${r.name} (ม.${r.room} เลขที่ ${r.no})`;
+  if (c === "rooms") return `ห้อง ม.${r.name}`;
+  const nm = id => (D.students.find(s => s.id === id) || {}).name || "?";
+  if (c === "charges") return `ค่าเทอม ${termLbl(r.year, r.term)} ${nm(r.studentId)} ${money(r.amount)} บาท`;
+  if (c === "payments") { const ch = D.charges.find(x => x.id === r.chargeId) || {}; return `รับเงิน ${nm(ch.studentId)} ${termLbl(ch.year, ch.term)} ${money(r.amount)} บาท เล่ม ${r.book} เลขที่ ${r.receiptNo}`; }
+  if (c === "settings") return "ตั้งค่าโรงเรียน/ผู้ลงนาม";
+  return "";
+}
+function logHist(e) { D.history.push(e); if (D.history.length > 3000) D.history = D.history.slice(-3000); }
+function upsert(c, rec, label) {
+  const t = nowISO();
+  if (c === "settings") {
+    const before = JSON.parse(JSON.stringify(D.settings)); D.settings = Object.assign({}, rec, { updatedAt: t });
+    const e = { id: uid("h"), t, op: "แก้ไข", c, rid: "settings", before, after: JSON.parse(JSON.stringify(D.settings)), desc: label || describe(c, rec) };
+    logHist(e); UNDO.push([e]); REDO.length = 0; return;
+  }
+  const arr = D[c]; const i = arr.findIndex(x => x.id === rec.id);
+  const before = i >= 0 ? JSON.parse(JSON.stringify(arr[i])) : null;
+  const after = Object.assign({}, rec, { updatedAt: t });
+  if (i >= 0) arr[i] = after; else arr.push(after);
+  delete D.deleted[rec.id];
+  const e = { id: uid("h"), t, op: before ? "แก้ไข" : "เพิ่ม", c, rid: rec.id, before, after: JSON.parse(JSON.stringify(after)), desc: label || describe(c, after) };
+  logHist(e); return e;
+}
+function removeRec(c, id, label) {
+  const arr = D[c]; const i = arr.findIndex(x => x.id === id); if (i < 0) return null;
+  const before = JSON.parse(JSON.stringify(arr[i])); arr.splice(i, 1);
+  D.deleted[id] = nowISO();
+  const e = { id: uid("h"), t: D.deleted[id], op: "ลบ", c, rid: id, before, after: null, desc: label || describe(c, before) };
+  logHist(e); return e;
+}
+function commit(entries, msg) {
+  if (entries && entries.length) { UNDO.push(entries.filter(Boolean)); REDO.length = 0; if (UNDO.length > 200) UNDO.shift(); }
+  CALC = null; render(); queueSave(); if (msg) toast(msg);
+}
+function applyState(c, rid, rec) {           // ใช้ตอนเลิกทำ/ทำซ้ำ/กู้คืน
+  if (c === "settings") { D.settings = Object.assign({}, rec, { updatedAt: nowISO() }); return; }
+  const arr = D[c]; const i = arr.findIndex(x => x.id === rid);
+  if (rec) { const r = Object.assign({}, rec, { updatedAt: nowISO() }); if (i >= 0) arr[i] = r; else arr.push(r); delete D.deleted[rid]; }
+  else if (i >= 0) { arr.splice(i, 1); D.deleted[rid] = nowISO(); }
+}
+function undo() {
+  const g = UNDO.pop(); if (!g) return toast("ไม่มีอะไรให้เลิกทำ");
+  for (const e of [...g].reverse()) { applyState(e.c, e.rid, e.before); logHist({ id: uid("h"), t: nowISO(), op: "เลิกทำ", c: e.c, rid: e.rid, before: e.after, after: e.before, desc: e.desc }); }
+  REDO.push(g); CALC = null; render(); queueSave(); toast("เลิกทำ: " + g[0].desc);
+}
+function redo() {
+  const g = REDO.pop(); if (!g) return toast("ไม่มีอะไรให้ทำซ้ำ");
+  for (const e of g) { applyState(e.c, e.rid, e.after); logHist({ id: uid("h"), t: nowISO(), op: "ทำซ้ำ", c: e.c, rid: e.rid, before: e.before, after: e.after, desc: e.desc }); }
+  UNDO.push(g); CALC = null; render(); queueSave(); toast("ทำซ้ำ: " + g[0].desc);
+}
+
+/* ================= รวมข้อมูล (merge) ================= */
+function merge(a, b) {
+  a = normalize(a); b = normalize(b);
+  const out = normalize({ settings: (b.settings.updatedAt || "") > (a.settings.updatedAt || "") ? b.settings : a.settings });
+  const del = Object.assign({}, a.deleted);
+  for (const [k, v] of Object.entries(b.deleted)) if (!del[k] || v > del[k]) del[k] = v;
+  for (const c of COLS) {
+    const m = new Map();
+    for (const r of [...a[c], ...b[c]]) { const o = m.get(r.id); if (!o || (r.updatedAt || "") > (o.updatedAt || "")) m.set(r.id, r); }
+    out[c] = [...m.values()].filter(r => !(del[r.id] && del[r.id] >= (r.updatedAt || "")));
+  }
+  out.deleted = del;
+  const h = new Map(); for (const e of [...a.history, ...b.history]) h.set(e.id, e);
+  out.history = [...h.values()].sort((x, y) => (x.t > y.t ? 1 : -1)).slice(-3000);
+  return out;
+}
+
+/* ================= ไฟล์ / โฟลเดอร์ ================= */
+const IDB = {
+  db() { return new Promise((ok, no) => { const r = indexedDB.open("feeapp", 1); r.onupgradeneeded = () => r.result.createObjectStore("h"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async get(k) { const db = await this.db(); return new Promise(ok => { const r = db.transaction("h").objectStore("h").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); },
+  async set(k, v) { const db = await this.db(); return new Promise(ok => { const tx = db.transaction("h", "readwrite"); tx.objectStore("h").put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); },
+};
+async function pickFolder() {
+  let h;
+  try { h = await window.showDirectoryPicker({ mode: "readwrite", id: "feeapp" }); } catch (e) { return; }
+  let hasData = false; try { await h.getFileHandle(DATAFILE); hasData = true; } catch (e) {}
+  if (h.name === DATADIR || h.name === BAKDIR || h.name === EXPDIR || hasData) {
+    if (!confirm(`โฟลเดอร์ที่เลือกชื่อ "${h.name}" ดูเหมือนเป็นโฟลเดอร์ย่อย\nควรเลือกโฟลเดอร์หลักของโปรแกรม (ที่มีโฟลเดอร์ "${DATADIR}" อยู่ข้างใน)\n\nกด "ตกลง" ถ้าแน่ใจว่าจะใช้โฟลเดอร์นี้จริง ๆ`)) return;
+  }
+  await IDB.set("dir", h); await openFolder(h);
+}
+async function reopenFolder() {
+  const h = await IDB.get("dir"); if (!h) return pickFolder();
+  try { if ((await h.requestPermission({ mode: "readwrite" })) !== "granted") return toast("ไม่ได้รับอนุญาตให้เข้าถึงโฟลเดอร์"); }
+  catch (e) { return pickFolder(); }
+  await openFolder(h);
+}
+async function openFolder(h) {
+  S.dir = h; S.dataDir = await h.getDirectoryHandle(DATADIR, { create: true });
+  await S.dataDir.getDirectoryHandle(BAKDIR, { create: true }); await h.getDirectoryHandle(EXPDIR, { create: true });
+  S.mode = "folder"; UNDO.length = 0; REDO.length = 0;
+  await pullFromDisk(true);
+  if (!S.unreadable && !D.students.length) V.page = "files";
+  startPolling(); render();
+  if (UPD.info && verCmp(UPD.info.ver, VER) > 0 && !UPD.skipped) showUpdateOffer();
+}
+async function readDisk() {           // -> {data, mod} | {missing} | {bad}
+  let fh; try { fh = await S.dataDir.getFileHandle(DATAFILE); } catch (e) { return { missing: true }; }
+  const f = await fh.getFile(); const txt = await f.text();
+  try { const j = JSON.parse(txt); if (j.app !== "fee-arrears") throw new Error("ไม่ใช่ไฟล์ของโปรแกรมนี้"); return { data: normalize(j), mod: f.lastModified }; }
+  catch (e) { return { bad: e.message, mod: f.lastModified }; }
+}
+async function pullFromDisk(first) {
+  const r = await readDisk();
+  if (r.bad) { S.unreadable = `อ่านไฟล์ ${DATADIR}/${DATAFILE} ไม่ได้ (${r.bad}) — โปรแกรมจะไม่เขียนทับไฟล์นี้ ให้รอ Google Drive ซิงก์เสร็จ หรือกู้คืนจากไฟล์สำรอง`; S.lastMod = r.mod; render(); return; }
+  S.unreadable = "";
+  if (r.missing) { if (first) { D = emptyData(); S.lastMod = 0; } }
+  else if (first) { D = r.data; S.lastMod = r.mod; }
+  else if (r.mod !== S.lastMod) { D = merge(D, r.data); S.lastMod = r.mod; if (S.dirty) queueSave(); toast("ดึงข้อมูลที่แก้จากเครื่องอื่นมารวมแล้ว"); }
+  await scanDups(); CALC = null;
+}
+async function scanDups() {
+  S.dups = [];
+  for await (const [name, h] of S.dataDir.entries()) if (h.kind === "file" && name !== DATAFILE && /^ค่าเทอมค้าง.*\.json$/.test(name)) S.dups.push(name);
+}
+async function writeFile(dirH, name, text) { const fh = await dirH.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(text); await w.close(); return (await fh.getFile()).lastModified; }
+function queueSave() {
+  S.dirty = true; clearTimeout(S.timer);
+  if (S.mode === "demo") { S.dirty = false; return; }
+  S.timer = setTimeout(saveNow, 700); render();
+}
+async function saveNow() {
+  if (S.saving) { S.timer = setTimeout(saveNow, 400); return; }
+  if (S.mode === "local") { D.savedAt = nowISO(); localStorage.setItem("feeapp-data", JSON.stringify(D)); S.dirty = false; S.savedAt = D.savedAt; render(); return; }
+  if (S.mode !== "folder") return;
+  if (S.unreadable) { toast("ยังไม่บันทึก เพราะไฟล์ข้อมูลอ่านไม่ได้"); return; }
+  S.saving = true;
+  try {
+    const r = await readDisk();
+    if (r.bad) { S.unreadable = `อ่านไฟล์ข้อมูลไม่ได้ (${r.bad}) — ยังไม่บันทึก`; return; }
+    if (r.data && r.mod !== S.lastMod) D = merge(D, r.data);
+    await dailyBackup();
+    D.savedAt = nowISO();
+    S.lastMod = await writeFile(S.dataDir, DATAFILE, JSON.stringify(D, null, 1));
+    S.dirty = false; S.savedAt = D.savedAt; S.lastErr = "";
+  } catch (e) { S.lastErr = "บันทึกไม่สำเร็จ: " + e.message; }
+  finally { S.saving = false; CALC = null; render(); }
+}
+async function dailyBackup() {
+  const bak = await S.dataDir.getDirectoryHandle(BAKDIR, { create: true }); const name = `ค่าเทอมค้าง-${todayISO()}.json`;
+  try { await bak.getFileHandle(name); return; } catch (e) {}
+  const r = await readDisk(); if (r.data) await writeFile(bak, name, JSON.stringify(r.data, null, 1));
+}
+function startPolling() {
+  clearInterval(S.poll); S.poll = setInterval(() => { if (S.mode === "folder" && !S.saving) pullFromDisk(false).then(render); }, 20000);
+}
+window.addEventListener("focus", () => { if (S.mode === "folder" && !S.saving) pullFromDisk(false).then(render); });
+window.addEventListener("beforeunload", e => { if (S.dirty && S.mode !== "demo") { e.preventDefault(); e.returnValue = ""; } });
+async function mergeDups() {
+  if (!confirm(`รวมไฟล์ซ้ำ ${S.dups.length} ไฟล์ เข้ากับไฟล์หลัก แล้วย้ายไฟล์ซ้ำไปไว้ในโฟลเดอร์สำรอง?`)) return;
+  const bak = await S.dataDir.getDirectoryHandle(BAKDIR, { create: true });
+  for (const n of S.dups) {
+    const f = await (await S.dataDir.getFileHandle(n)).getFile(); const txt = await f.text();
+    try { const j = JSON.parse(txt); D = merge(D, j); } catch (e) { alert(`ไฟล์ ${n} อ่านไม่ได้ ข้ามไป`); continue; }
+    await writeFile(bak, "ไฟล์ซ้ำ-" + todayISO() + "-" + n, txt); await S.dataDir.removeEntry(n);
+  }
+  S.dups = []; CALC = null; await saveNow(); toast("รวมไฟล์ซ้ำแล้ว");
+}
+function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+async function exportFile(name, blob) {
+  if (S.mode === "folder") { try { const ex = await S.dir.getDirectoryHandle(EXPDIR, { create: true }); const fh = await ex.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); toast(`บันทึกไฟล์ไว้ที่ ${EXPDIR}/${name}`, 4000); return; } catch (e) {} }
+  download(name, blob);
+}
+function pickJSON() {
+  return new Promise(ok => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
+    i.onchange = async () => { const f = i.files[0]; if (!f) return ok(null); try { const j = JSON.parse(await f.text()); if (j.app !== "fee-arrears") throw 0; ok(j); } catch (e) { alert("ไฟล์นี้ไม่ใช่ไฟล์ข้อมูลของโปรแกรม"); ok(null); } }; i.click(); });
+}
+async function importReplace() {
+  const j = await pickJSON(); if (!j) return;
+  const n = normalize(j);
+  if (!confirm(`นำเข้าแทนที่ข้อมูลปัจจุบันทั้งหมด?\nไฟล์ใหม่: นักเรียน ${n.students.length} คน / ค่าเทอม ${n.charges.length} รายการ / รับเงิน ${n.payments.length} รายการ\n(โปรแกรมจะสำรองข้อมูลปัจจุบันไว้ก่อน)`)) return;
+  await backupCurrent("ก่อนนำเข้า");
+  const t = nowISO(); for (const c of COLS) n[c].forEach(r => r.updatedAt = t); n.settings.updatedAt = t;
+  const old = D; n.deleted = Object.assign({}, old.deleted);
+  for (const c of COLS) for (const r of old[c]) if (!n[c].some(x => x.id === r.id)) n.deleted[r.id] = t;
+  n.history = old.history.concat([{ id: uid("h"), t, op: "นำเข้าแทนที่", c: "", rid: "", before: null, after: null, desc: "นำเข้าแทนที่ทั้งไฟล์" }]);
+  D = n; UNDO.length = 0; REDO.length = 0; CALC = null;
+  if (S.mode === "folder") { S.saving = true; try { await dailyBackup(); D.savedAt = nowISO(); S.lastMod = await writeFile(S.dataDir, DATAFILE, JSON.stringify(D, null, 1)); S.dirty = false; } finally { S.saving = false; } }
+  else queueSave();
+  render(); toast("นำเข้าเรียบร้อย");
+}
+async function backupCurrent(tag) {
+  const name = `ค่าเทอมค้าง-${tag}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.json`;
+  const blob = new Blob([JSON.stringify(D, null, 1)], { type: "application/json" });
+  if (S.mode === "folder") { const bak = await S.dataDir.getDirectoryHandle(BAKDIR, { create: true }); await writeFile(bak, name, blob); }
+  else if (S.mode === "local") download(name, blob);
+}
+async function listBackups() {
+  const bak = await S.dataDir.getDirectoryHandle(BAKDIR, { create: true }); const out = [];
+  for await (const [name, h] of bak.entries()) if (h.kind === "file" && name.endsWith(".json")) out.push(name);
+  return out.sort().reverse();
+}
+async function restoreBackup(name) {
+  const bak = await S.dataDir.getDirectoryHandle(BAKDIR); const txt = await (await (await bak.getFileHandle(name)).getFile()).text();
+  let j; try { j = normalize(JSON.parse(txt)); } catch (e) { return alert("ไฟล์สำรองนี้อ่านไม่ได้"); }
+  if (!confirm(`กู้คืนจาก ${name}?\nนักเรียน ${j.students.length} คน / ค่าเทอม ${j.charges.length} / รับเงิน ${j.payments.length}\n(ข้อมูลปัจจุบันจะถูกสำรองไว้ก่อน)`)) return;
+  await backupCurrent("ก่อนกู้คืน");
+  const t = nowISO(); for (const c of COLS) j[c].forEach(r => r.updatedAt = t);
+  j.deleted = Object.assign({}, D.deleted); for (const c of COLS) for (const r of D[c]) if (!j[c].some(x => x.id === r.id)) j.deleted[r.id] = t;
+  j.history = D.history.concat([{ id: uid("h"), t, op: "กู้คืน", c: "", rid: "", desc: "กู้คืนจาก " + name }]);
+  D = j; UNDO.length = 0; REDO.length = 0; CALC = null; S.saving = true;
+  try { D.savedAt = nowISO(); S.lastMod = await writeFile(S.dataDir, DATAFILE, JSON.stringify(D, null, 1)); S.dirty = false; } finally { S.saving = false; }
+  closeModal(); render(); toast("กู้คืนเรียบร้อย");
+}
+function startLocal() {
+  S.mode = "local"; const t = localStorage.getItem("feeapp-data");
+  D = t ? normalize(JSON.parse(t)) : emptyData(); CALC = null; if (!D.students.length) V.page = "files"; render();
+}
+function startDemo() {
+  S.mode = "demo"; D = demoData(); CALC = null; UNDO.length = 0; REDO.length = 0; V.page = "home"; render();
+  toast("โหมดทดลอง: ข้อมูลสมมติ ไม่บันทึกลงไฟล์", 4000);
+}
+function demoData() {
+  const d = emptyData(), t = "2026-01-01T00:00:00.000Z"; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  d.settings = Object.assign(d.settings, { school: "โรงเรียนตัวอย่างวิทยา", financeName: "นางสาวตัวอย่าง การเงิน", directorName: "นายตัวอย่าง ผู้บริหาร", updatedAt: t });
+  const fee = { "3/1": [270000, 310000, 360000], "3/2": [70000, 80000, 130000] };
+  for (const room of ["3/1", "3/2"]) {
+    d.rooms.push({ id: "r" + room, name: room, teacher: "ครูตัวอย่าง ห้อง " + room, updatedAt: t });
+    for (let no = 1; no <= 12; no++) {
+      const id = "s" + room.replace("/", "") + no; d.students.push({ id, name: `${no % 2 ? "เด็กชาย" : "เด็กหญิง"}ตัวอย่าง ที่${no} ห้อง${room}`, room, no, status: "เรียนอยู่", note: "", updatedAt: t });
+      [2567, 2568, 2569].forEach((y, yi) => [1, 2].forEach(tm => {
+        const cid = `c-${id}-${y}-${tm}`; const amt = fee[room][yi];
+        d.charges.push({ id: cid, studentId: id, year: y, term: tm, amount: amt, level: `ม.${1 + yi}/${room[2]}`, note: "", check: "", updatedAt: t });
+        if (rnd() < 0.75) d.payments.push({ id: "p-" + cid, chargeId: cid, book: `2${yi + 5}ก ${30000 + no}`, receiptNo: String(no + tm * 10), date: `${y - 543 + (tm === 2 ? 0 : 0)}-${tm === 1 ? "06" : "11"}-1${no % 9}`, dateText: "", amount: amt, note: "", updatedAt: t });
+      }));
+    }
+  }
+  d.charges[3].check = "ตัวอย่างรายการที่ต้องตรวจ";
+  return d;
+}
+
+/* ================= อัปเดตอัตโนมัติจาก GitHub ================= */
+const UPDATE_REPO = "bookked77-hyphen/fee-arrears-app", UPDATE_BRANCH = "main", PROGFILE = "โปรแกรมค่าเทอมค้าง.html", PROGBAK = "สำรองโปรแกรม";
+const updBase = () => localStorage.getItem("feeapp-upd-base") || `https://raw.githubusercontent.com/${UPDATE_REPO}/${UPDATE_BRANCH}/`;
+const UPD = { info: null, err: "", skipped: false, busy: false, stale: null };
+function verCmp(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; }
+async function fetchT(url, ms, json) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { cache: "no-store", signal: c.signal }); if (!r.ok) throw new Error(`GitHub ตอบกลับรหัส ${r.status}${r.status === 404 ? " (ยังไม่มีไฟล์ที่เผยแพร่)" : ""}`);
+        return json ? await r.json() : new Uint8Array(await r.arrayBuffer()); }
+  catch (e) { if (e.name === "AbortError") throw new Error(`หมดเวลา ${ms / 1000} วินาที (อินเทอร์เน็ตช้าหรือไม่ได้เชื่อมต่อ)`); if (e instanceof TypeError) throw new Error("เชื่อมต่ออินเทอร์เน็ต/GitHub ไม่ได้"); throw e; }
+  finally { clearTimeout(t); }
+}
+async function sha256hex(u8) {
+  if (window.crypto && crypto.subtle) { const h = await crypto.subtle.digest("SHA-256", u8); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join(""); }
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const l = u8.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n); m.set(u8); m[l] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(n - 4, l * 8 >>> 0); dv.setUint32(n - 8, Math.floor(l / 0x20000000));
+  const w = new Uint32Array(64), r = (x, s) => (x >>> s) | (x << (32 - s));
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0; }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) { const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0; h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0; }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0; H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  return H.map(x => x.toString(16).padStart(8, "0")).join("");
+}
+async function checkUpdate(manual) {
+  if (UPD.busy) return;
+  if (manual) modal(`<h3>ตรวจหารุ่นใหม่</h3><div>กำลังตรวจกับ GitHub...</div>`);
+  try {
+    const v = await fetchT(updBase() + "version.json?t=" + Date.now(), 15000, true);
+    if (!v || !/^\d+\.\d+\.\d+$/.test(v.ver || "")) throw new Error("ไฟล์ version.json บน GitHub ไม่ถูกต้อง");
+    UPD.info = v; UPD.err = "";
+    if (verCmp(v.ver, VER) > 0) { if (manual || (!UPD.skipped && S.mode !== "none" && !$("#overlay").classList.contains("on"))) showUpdateOffer(); }
+    else if (manual) modal(`<h3>✅ ใช้รุ่นล่าสุดอยู่แล้ว</h3><div>รุ่นที่ใช้อยู่ ${VER} • รุ่นล่าสุดบน GitHub ${esc(v.ver)} (${esc(v.date || "")})</div><br><button class="btn" data-act="close">ปิด</button>`);
+  } catch (e) {
+    UPD.err = e.message;
+    if (manual) modal(`<h3>❌ ตรวจหารุ่นใหม่ไม่สำเร็จ</h3><div>สาเหตุ: ${esc(e.message)}</div><br><div class="row"><button class="btn" data-act="checkUpd">ลองอีกครั้ง</button><button class="btn w" data-act="close">ปิด</button></div>`);
+  }
+  if (S.mode !== "none") render();
+}
+function updNotesHTML(v) {
+  const hist = (Array.isArray(v.history) && v.history.length ? v.history : [{ ver: v.ver, date: v.date, notes: v.notes }]).filter(h => verCmp(h.ver, VER) > 0).sort((a, b) => verCmp(b.ver, a.ver));
+  return hist.map(h => `<div style="margin:6px 0"><b>รุ่น ${esc(h.ver)}</b> <span class="mute">${esc(h.date || "")}</span><ul style="margin:2px 0">${(Array.isArray(h.notes) ? h.notes : [h.notes]).filter(Boolean).map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`).join("");
+}
+function showUpdateOffer() {
+  const v = UPD.info;
+  modal(`<h3>🔔 มีโปรแกรมรุ่นใหม่ ${esc(v.ver)}</h3><div>รุ่นที่ใช้อยู่ ${VER} → รุ่นใหม่ ${esc(v.ver)}</div>
+  <div class="card" style="margin-top:8px;max-height:45vh;overflow:auto"><b>สิ่งที่เปลี่ยน</b>${updNotesHTML(v)}</div>
+  ${S.mode === "folder" ? `<div class="mute">โปรแกรมจะสำรองไฟล์เดิมไว้ที่โฟลเดอร์ ${PROGBAK}/ ก่อนเขียนทับ ข้อมูลในโฟลเดอร์ ${DATADIR}/ ไม่ถูกแตะ</div>`
+    : `<div class="banner warn">ตอนนี้ยังไม่ได้เปิดโฟลเดอร์ของโปรแกรม จึงเขียนทับไฟล์ให้ไม่ได้ — เปิดโฟลเดอร์ก่อนแล้วกดอัปเดต หรือกด "ดาวน์โหลดไฟล์ใหม่" แล้วนำไปวางทับเอง</div>`}
+  <br><div class="row">${S.mode === "folder" ? `<button class="btn g" data-act="doUpd">⬇ อัปเดตเลย</button>` : `<button class="btn" data-act="dlUpd">⬇ ดาวน์โหลดไฟล์ใหม่</button>`}<button class="btn w" data-act="skipUpd">ไว้คราวหลัง</button></div>`);
+}
+const UPD_STEPS = ["ตรวจไฟล์โปรแกรมในโฟลเดอร์", "ดาวน์โหลดรุ่นใหม่", "ตรวจความถูกต้องของไฟล์", "สำรองไฟล์เดิม", "เขียนทับไฟล์โปรแกรม", "ตรวจไฟล์หลังเขียน"];
+function updProgress(cur, failMsg) {
+  modal(`<h3>${failMsg ? "❌ อัปเดตไม่สำเร็จ" : "⏳ กำลังอัปเดต..."}</h3>${UPD_STEPS.map((s, i) => `<div style="padding:2px 0">${i < cur ? "✅" : i === cur ? (failMsg ? "❌" : "⏳") : "⬜"} ${i + 1}. ${s}</div>`).join("")}
+  ${failMsg ? `<div class="banner err" style="margin-top:8px">หยุดที่ขั้นที่ ${cur + 1} (${UPD_STEPS[cur]})<br>สาเหตุ: ${esc(failMsg)}</div><div class="mute">ไฟล์โปรแกรมเดิมยังใช้ได้ตามปกติ</div><br><div class="row"><button class="btn" data-act="doUpd">ลองอีกครั้ง</button><button class="btn w" data-act="dlUpd">ดาวน์โหลดไฟล์ใหม่แทน</button><button class="btn w" data-act="close">ปิด</button></div>` : ""}`);
+}
+async function doUpdate() {
+  const v = UPD.info; if (!v || UPD.busy) return; UPD.busy = true; let step = 0;
+  try {
+    updProgress(0);
+    if (S.mode !== "folder" || !S.dir) throw new Error("ยังไม่ได้เปิดโฟลเดอร์ของโปรแกรม");
+    const name = decodeURIComponent(location.pathname.split("/").pop() || PROGFILE);
+    let fh; try { fh = await S.dir.getFileHandle(name); } catch (e) { throw new Error(`ไม่พบไฟล์ "${name}" ในโฟลเดอร์ "${S.dir.name}" — ไฟล์ที่เปิดอยู่อาจไม่ได้อยู่ในโฟลเดอร์นี้ (เช่น เปิดจาก Downloads)`); }
+    const oldBytes = new Uint8Array(await (await fh.getFile()).arrayBuffer());
+    if (!new TextDecoder().decode(oldBytes).includes(`const VER = "${VER}"`)) throw new Error(`ไฟล์ "${name}" ในโฟลเดอร์ไม่ใช่รุ่น ${VER} ที่เปิดอยู่ — อาจเปิดไฟล์คนละที่ ให้ปิดหน้านี้แล้วเปิดไฟล์ในโฟลเดอร์ "${S.dir.name}"`);
+    step = 1; updProgress(step);
+    const bytes = await fetchT(updBase() + encodeURIComponent(v.file || PROGFILE) + "?t=" + Date.now(), 60000, false);
+    step = 2; updProgress(step);
+    if (v.size && bytes.length !== v.size) throw new Error(`ขนาดไฟล์ไม่ตรง (ได้ ${bytes.length} ไบต์ ควรเป็น ${v.size}) — อาจดาวน์โหลดไม่ครบ`);
+    if (!new TextDecoder().decode(bytes).includes(`const VER = "${v.ver}"`)) throw new Error(`ไฟล์ที่ดาวน์โหลดไม่ใช่รุ่น ${v.ver}`);
+    if (v.sha256 && (await sha256hex(bytes)) !== v.sha256.toLowerCase()) throw new Error("รหัสตรวจสอบ (sha256) ไม่ตรง — ไฟล์อาจเสียระหว่างดาวน์โหลด");
+    step = 3; updProgress(step);
+    const bak = await S.dir.getDirectoryHandle(PROGBAK, { create: true });
+    const bakName = `${name.replace(/\.html?$/i, "")}-รุ่น${VER}-${todayISO()}.html`;
+    await writeFile(bak, bakName, oldBytes);
+    step = 4; updProgress(step);
+    const w = await fh.createWritable(); await w.write(bytes); await w.close();
+    step = 5; updProgress(step);
+    const back = new Uint8Array(await (await fh.getFile()).arrayBuffer());
+    if ((await sha256hex(back)) !== (await sha256hex(bytes))) {
+      const w2 = await fh.createWritable(); await w2.write(oldBytes); await w2.close();
+      throw new Error("ไฟล์ที่เขียนไม่ตรงกับที่ดาวน์โหลด — คืนไฟล์เดิมให้แล้ว");
+    }
+    localStorage.setItem("feeapp-updated", JSON.stringify({ ver: v.ver, from: VER, file: name, dir: S.dir.name, at: nowISO() }));
+    modal(`<h3>✅ อัปเดตเป็นรุ่น ${esc(v.ver)} แล้ว</h3>
+      <div>ไฟล์ที่อัปเดต: <b>${esc(name)}</b><br>ในโฟลเดอร์: <b>${esc(S.dir.name)}</b><br>สำรองรุ่นเดิมไว้ที่: ${PROGBAK}/${esc(bakName)}</div>
+      <div class="banner warn" style="margin-top:10px">👉 <b>ปิดหน้านี้ แล้วเปิดไฟล์ "${esc(name)}" ในโฟลเดอร์ "${esc(S.dir.name)}" ใหม่</b> จึงจะได้รุ่นใหม่<br>(หน้าที่เปิดอยู่ตอนนี้ยังเป็นรุ่นเดิม ใช้ต่อได้ แต่ไม่มีของใหม่)</div>
+      <br><button class="btn" data-act="close">เข้าใจแล้ว</button>`);
+    UPD.done = v.ver;
+  } catch (e) { updProgress(step, e.message); }
+  finally { UPD.busy = false; }
+}
+async function downloadUpdate() {
+  const v = UPD.info; if (!v) return;
+  try { const bytes = await fetchT(updBase() + encodeURIComponent(v.file || PROGFILE) + "?t=" + Date.now(), 60000, false);
+    if (v.sha256 && (await sha256hex(bytes)) !== v.sha256.toLowerCase()) throw new Error("รหัสตรวจสอบ (sha256) ไม่ตรง");
+    download(v.file || PROGFILE, new Blob([bytes], { type: "text/html" }));
+    modal(`<h3>ดาวน์โหลดรุ่น ${esc(v.ver)} แล้ว</h3><div>นำไฟล์ <b>${esc(v.file || PROGFILE)}</b> จากโฟลเดอร์ Downloads ไปวางทับไฟล์โปรแกรมเดิมในโฟลเดอร์ของโปรแกรม แล้วเปิดใหม่<br><span class="mute">อย่าเปิดใช้จาก Downloads โดยตรง</span></div><br><button class="btn" data-act="close">ปิด</button>`);
+  } catch (e) { modal(`<h3>❌ ดาวน์โหลดไม่สำเร็จ</h3><div>${esc(e.message)}</div><br><div class="row"><button class="btn" data-act="dlUpd">ลองอีกครั้ง</button><button class="btn w" data-act="close">ปิด</button></div>`); }
+}
+function staleCheck() {           // เปิดใหม่แล้วยังเป็นรุ่นเดิม = เปิดไฟล์คนละที่
+  let u; try { u = JSON.parse(localStorage.getItem("feeapp-updated") || "null"); } catch (e) {}
+  if (!u) return;
+  if (verCmp(u.ver, VER) > 0) UPD.stale = u;
+  else { localStorage.removeItem("feeapp-updated"); if (verCmp(u.ver, VER) === 0) setTimeout(() => toast(`ตอนนี้ใช้รุ่น ${VER} แล้ว ✓`, 4000), 500); }
+}
+
+/* ================= ตรวจยอด ================= */
+function runChecks() {
+  const C = calc(), out = [];
+  const add = (lvl, title, fix, items) => out.push({ lvl, title, fix, items: items || [] });
+  const due = C.ch.reduce((a, c) => a + c.amount, 0), paid = C.ch.reduce((a, c) => a + c.paid, 0), owe = C.rows.reduce((a, r) => a + r.owed, 0);
+  const over = C.ch.filter(c => c.owed < 0);
+  const ok = due - paid === owe - over.reduce((a, c) => a + c.owed, 0);
+  add(ok ? "ok" : "bad", `ยอดรวม: ต้องเก็บ ${money(due)} − เก็บได้ ${money(paid)} = ค้าง ${money(due - paid)} บาท`, ok ? "" : "ผลรวมไม่ตรงกัน แจ้งผู้จัดทำ");
+  const orphanP = D.payments.filter(p => !D.charges.some(c => c.id === p.chargeId));
+  add(orphanP.length ? "bad" : "ok", orphanP.length ? `รายการรับเงินที่ไม่มีค่าเทอมคู่กัน ${orphanP.length} รายการ` : "รายการรับเงินทุกรายการผูกกับค่าเทอมครบ", "กู้คืนค่าเทอมที่ถูกลบในหน้าประวัติ/ถังขยะ", orphanP.map(p => ({ txt: `เล่ม ${p.book} เลขที่ ${p.receiptNo} ${money(p.amount)} บาท` })));
+  const rc = new Map(); for (const p of D.payments) { if (!p.book && !p.receiptNo) continue; const k = (p.book || "").replace(/\s/g, "") + "|" + p.receiptNo; if (!rc.has(k)) rc.set(k, []); rc.get(k).push(p); }
+  const dup = [...rc.values()].filter(a => a.length > 1);
+  add(dup.length ? "wrn" : "ok", dup.length ? `เลขใบเสร็จซ้ำ ${dup.length} ใบ` : "ไม่มีเลขใบเสร็จซ้ำ", "ถ้าใบเสร็จใบเดียวจ่ายหลายเทอมจริงไม่ต้องแก้ ถ้าลงผิดให้แก้ที่หน้านักเรียน",
+      dup.map(a => { const c = C.ch.find(x => x.id === a[0].chargeId) || {}; return { txt: `เล่ม ${a[0].book} เลขที่ ${a[0].receiptNo}: ` + a.map(p => { const cc = C.ch.find(x => x.id === p.chargeId) || {}; return `${(C.stu.get(cc.studentId) || {}).name || "?"} ${termLbl(cc.year, cc.term)}`; }).join(" / "), sid: c.studentId }; }));
+  add(over.length ? "wrn" : "ok", over.length ? `จ่ายเกินค่าเทอม ${over.length} รายการ` : "ไม่มีรายการจ่ายเกิน", "ตรวจจำนวนเงินที่ลงไว้", over.map(c => ({ txt: `${C.stu.get(c.studentId)?.name} ${termLbl(c.year, c.term)} เกิน ${money(-c.owed)} บาท`, sid: c.studentId })));
+  const chk = C.ch.filter(c => c.check);
+  add(chk.length ? "wrn" : "ok", chk.length ? `รายการที่ยังต้องตรวจกับเล่มจริง/ถามครู ${chk.length} รายการ` : "ไม่มีรายการค้างตรวจ", "เปิดหน้านักเรียน ตรวจแล้วลบข้อความ \"ต้องตรวจ\" ออก", chk.map(c => ({ txt: `${C.stu.get(c.studentId)?.name} ${termLbl(c.year, c.term)} — ${c.check}`, sid: c.studentId })));
+  const nd = D.payments.filter(p => !p.date);
+  add(nd.length ? "wrn" : "ok", nd.length ? `วันที่ชำระอ่านไม่ได้/ไม่ครบ ${nd.length} รายการ` : "วันที่ชำระครบทุกรายการ", "ไม่กระทบยอดค้าง แก้ได้เมื่อเปิดเล่มจริง", nd.map(p => { const c = C.ch.find(x => x.id === p.chargeId) || {}; return { txt: `${C.stu.get(c.studentId)?.name} ${termLbl(c.year, c.term)} ลงไว้ว่า "${p.dateText}"`, sid: c.studentId }; }));
+  const gone = C.rows.filter(r => r.s.status !== "เรียนอยู่" && r.owed > 0);
+  add(gone.length ? "wrn" : "ok", gone.length ? `นักเรียนที่ออกไปแล้วแต่ยังค้าง ${gone.length} คน` : "ไม่มีนักเรียนที่ออกไปแล้วยังค้าง", "ติดตามกับผู้ปกครอง หรือบันทึกหมายเหตุ", gone.map(r => ({ txt: `${r.name} (${r.s.status}) ค้าง ${money(r.owed)} บาท`, sid: r.id })));
+  const none = C.rows.filter(r => !r.charges.length);
+  add(none.length ? "wrn" : "ok", none.length ? `นักเรียนที่ยังไม่มีรายการค่าเทอม ${none.length} คน` : "นักเรียนทุกคนมีรายการค่าเทอม", "เพิ่มค่าเทอมที่หน้านักเรียน", none.map(r => ({ txt: `${r.name} ม.${r.room}`, sid: r.id })));
+  const dupS = new Map(); for (const s of D.students) { const k = s.room + "|" + s.no; dupS.set(k, (dupS.get(k) || []).concat(s)); }
+  const ds = [...dupS.values()].filter(a => a.length > 1);
+  add(ds.length ? "bad" : "ok", ds.length ? `ห้อง/เลขที่ซ้ำกัน ${ds.length} คู่` : "ห้อง/เลขที่ไม่ซ้ำกัน", "แก้เลขที่ในข้อมูลหลัก > นักเรียน", ds.map(a => ({ txt: a.map(s => s.name).join(" / ") + ` (ม.${a[0].room} เลขที่ ${a[0].no})` })));
+  if (S.mode === "folder") {
+    add(S.unreadable ? "bad" : "ok", S.unreadable ? "ไฟล์ข้อมูลอ่านไม่ได้" : "ไฟล์ข้อมูลอ่านได้ปกติ", S.unreadable);
+    add(S.dups.length ? "wrn" : "ok", S.dups.length ? `มีไฟล์ซ้ำจาก Google Drive ${S.dups.length} ไฟล์` : "ไม่มีไฟล์ซ้ำจาก Google Drive", "กดปุ่ม \"รวมไฟล์ซ้ำ\" ที่แถบด้านบน", S.dups.map(n => ({ txt: n })));
+  }
+  return out;
+}
+
+/* ================= model รายงาน -> ตาราง / พิมพ์ / xlsx ================= */
+function tableHTML(m, key) {
+  const st = key && V.sort[key]; let rows = m.rows;
+  if (st) rows = stableSort(rows, st.k, st.d);
+  const th = m.cols.map(c => `<th class="${c.num ? "n" : ""}" ${key ? `data-act="sort" data-t="${key}" data-k="${c.k}"` : ""} ${c.w ? `style="width:${c.w}px"` : ""}>${esc(c.t)}${st && st.k === c.k ? (st.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("");
+  const td = (r, c) => { const v = r[c.k]; const txt = c.fmt ? c.fmt(v, r) : (c.money ? money(v) : esc(v));
+    const cls = (c.num || c.money ? "n " : "") + (c.center ? "c " : "") + (c.wrap ? "wr " : "") + (c.cls ? c.cls(v, r) : "");
+    return `<td class="${cls}">${txt}</td>`; };
+  const body = rows.map(r => `<tr class="${m.rowCls ? m.rowCls(r) : ""}" ${r._act ? r._act : ""}>${m.cols.map(c => td(r, c)).join("")}</tr>`).join("");
+  const tot = m.total ? `<tr class="tot">${m.cols.map(c => `<td class="${c.num || c.money ? "n" : ""}">${m.total[c.k] != null ? (c.money ? money(m.total[c.k]) : esc(m.total[c.k])) : ""}</td>`).join("")}</tr>` : "";
+  return `<table class="t"><thead><tr>${th}</tr></thead><tbody>${body || `<tr><td colspan="${m.cols.length}" class="c mute">ไม่มีข้อมูล</td></tr>`}${tot}</tbody></table>`;
+}
+function printModels(models, extraHTML) {
+  const p = $("#print");
+  p.innerHTML = models.map((m, i) => `<div class="${i < models.length - 1 ? "pb" : ""}"><h2 style="margin:0">${esc(m.title)}</h2>${m.sub ? `<div>${esc(m.sub)}</div>` : ""}${tableHTML(Object.assign({}, m, { rows: m.sortKey && V.sort[m.sortKey] ? stableSort(m.rows, V.sort[m.sortKey].k, V.sort[m.sortKey].d) : m.rows }))}${(m.sigs || []).length ? `<div class="sig">${m.sigs.map(s => `<div>ลงชื่อ ...................................<br>(${esc(s.name || "..................................")})<br>${esc(s.title)}</div>`).join("")}</div>` : ""}</div>`).join("") + (extraHTML || "");
+  const ps = document.createElement("style"); ps.id = "pstyle"; ps.textContent = `@page{size:A4 ${models[0] && !models[0].portrait ? "landscape" : "portrait"};margin:12mm}`;
+  $("#pstyle")?.remove(); document.head.appendChild(ps);
+  setTimeout(() => window.print(), 50);
+}
+/* --- xlsx แบบเขียนเอง (zip ไม่บีบอัด) --- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(files) {             // files: [{name, data:string}]
+  const enc = new TextEncoder(); const parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name); off += 30 + name.length + data.length;
+  }
+  const csize = central.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function buildXlsx(models) {
+  const x = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "");
+  const col = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+  const names = new Set();
+  const sheets = models.map((m, si) => {
+    let nm = (m.sheet || m.title).replace(/[\\\/?*\[\]:]/g, "").slice(0, 31) || "Sheet" + (si + 1); while (names.has(nm)) nm = nm.slice(0, 28) + si; names.add(nm);
+    const rows = m.sortKey && V.sort[m.sortKey] ? stableSort(m.rows, V.sort[m.sortKey].k, V.sort[m.sortKey].d) : m.rows;
+    const out = []; let r = 1;
+    const cell = (c, v, s) => { if (v == null || v === "") return `<c r="${c}" s="${s}"/>`; if (typeof v === "number") return `<c r="${c}" s="${s}"><v>${v}</v></c>`; return `<c r="${c}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`; };
+    out.push(`<row r="${r}">${cell("A" + r, m.title, 1)}</row>`); r++;
+    if (m.sub) { out.push(`<row r="${r}">${cell("A" + r, m.sub, 4)}</row>`); r++; }
+    r++; const hr = r;
+    out.push(`<row r="${r}">${m.cols.map((c, i) => cell(col(i) + r, c.t, 2)).join("")}</row>`); r++;
+    const val = (c, row) => { const v = row[c.k]; if (c.money) return typeof v === "number" ? v / 100 : v; if (c.xfmt) return c.xfmt(v, row); if (c.fmt) return String(c.fmt(v, row)).replace(/<[^>]+>/g, ""); return v; };
+    for (const row of rows) { out.push(`<row r="${r}">${m.cols.map((c, i) => cell(col(i) + r, val(c, row), c.money ? 5 : 3)).join("")}</row>`); r++; }
+    if (m.total) { out.push(`<row r="${r}">${m.cols.map((c, i) => cell(col(i) + r, m.total[c.k] != null ? (c.money ? m.total[c.k] / 100 : m.total[c.k]) : "", c.money ? 6 : 2)).join("")}</row>`); r++; }
+    const cols = `<cols>${m.cols.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.max(8, Math.round((c.w || 90) / 7))}" customWidth="1"/>`).join("")}</cols>`;
+    const ps = `<pageSetup paperSize="9" orientation="${m.portrait ? "portrait" : "landscape"}" fitToWidth="1" fitToHeight="0"/>`;
+    return { nm, xml: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="${hr}" topLeftCell="A${hr + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${out.join("")}</sheetData>${ps}</worksheet>` };
+  });
+  const F = `<font><sz val="16"/><name val="TH Sarabun New"/></font>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.##;-#,##0.##;0"/></numFmts><fonts count="4">${F}<font><b/><sz val="20"/><name val="TH Sarabun New"/></font><font><b/><sz val="16"/><color rgb="FFFFFFFF"/><name val="TH Sarabun New"/></font><font><b/><sz val="16"/><name val="TH Sarabun New"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/><bgColor rgb="FF1F4E78"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor rgb="FFD9E1F2"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFA6A6A6"/></left><right style="thin"><color rgb="FFA6A6A6"/></right><top style="thin"><color rgb="FFA6A6A6"/></top><bottom style="thin"><color rgb="FFA6A6A6"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="7"><xf fontId="0"/><xf fontId="1" applyFont="1"/><xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf fontId="0" borderId="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="0"/><xf fontId="0" borderId="1" numFmtId="164" applyBorder="1" applyNumberFormat="1"/><xf fontId="3" fillId="3" borderId="1" numFmtId="164" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"/></cellXfs></styleSheet>`;
+  const files = [
+    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
+    { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${x(s.nm)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/styles.xml", data: styles },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: s.xml })),
+  ];
+  return zip(files);
+}
+const stamp = () => todayISO().replace(/-/g, "");
+function exportModels(models, base) { exportFile(`${base}-${stamp()}.xlsx`, buildXlsx(models)); }
+
+/* ================= model ของแต่ละรายงาน ================= */
+function mRoomSummary() {
+  const C = calc();
+  const rows = C.rooms.map(rm => { const rs = C.rows.filter(r => r.room === rm); const ow = rs.filter(r => r.owed > 0);
+    return { room: "ม." + rm, n: rs.length, ow: ow.length, ok: rs.length - ow.length, amt: ow.reduce((a, r) => a + r.owed, 0), pct: rs.length ? Math.round((rs.length - ow.length) / rs.length * 100) + "%" : "-" }; });
+  const tot = { room: "รวม", n: C.rows.length, ow: C.rows.filter(r => r.owed > 0).length, amt: C.rows.reduce((a, r) => a + r.owed, 0) };
+  tot.ok = tot.n - tot.ow; tot.pct = tot.n ? Math.round(tot.ok / tot.n * 100) + "%" : "-";
+  return { title: "ยอดค้างแยกตามห้อง", sheet: "แยกตามห้อง", portrait: true, sortKey: "roomsum",
+    cols: [{ k: "room", t: "ห้อง", w: 90, center: 1 }, { k: "n", t: "นักเรียน (คน)", num: 1, w: 110 }, { k: "ow", t: "ค้าง (คน)", num: 1, w: 100 }, { k: "ok", t: "จ่ายครบ (คน)", num: 1, w: 110 }, { k: "amt", t: "ยอดค้าง (บาท)", money: 1, w: 130, cls: () => "red" }, { k: "pct", t: "% จ่ายครบ", center: 1, w: 100 }],
+    rows, total: tot };
+}
+function mYearSummary() {
+  const C = calc(); const ys = [...new Set(C.ch.map(c => c.year))].sort();
+  const rows = ys.map(y => { const cs = C.ch.filter(c => c.year === y); const due = cs.reduce((a, c) => a + c.amount, 0), paid = cs.reduce((a, c) => a + c.paid, 0);
+    return { y: String(y), due, paid, owe: due - paid, n: cs.filter(c => c.owed > 0).length, pct: due ? (paid / due * 100).toFixed(0) + "%" : "-" }; });
+  const due = rows.reduce((a, r) => a + r.due, 0), paid = rows.reduce((a, r) => a + r.paid, 0);
+  return { title: "ยอดแยกตามปีการศึกษา", sheet: "แยกตามปี", portrait: true, sortKey: "yearsum",
+    cols: [{ k: "y", t: "ปีการศึกษา", center: 1, w: 100 }, { k: "due", t: "ต้องเก็บ (บาท)", money: 1, w: 130 }, { k: "paid", t: "เก็บได้ (บาท)", money: 1, w: 130 }, { k: "owe", t: "ค้าง (บาท)", money: 1, w: 120, cls: () => "red" }, { k: "n", t: "รายการค้าง", num: 1, w: 100 }, { k: "pct", t: "% เก็บได้", center: 1, w: 90 }],
+    rows, total: { y: "รวม", due, paid, owe: due - paid, n: rows.reduce((a, r) => a + r.n, 0), pct: due ? (paid / due * 100).toFixed(0) + "%" : "" } };
+}
+function mOwedList(room, min) {
+  const C = calc(); const rows = C.rows.filter(r => r.owed > 0 && r.owedN >= (min || 1) && (!room || r.room === room)).map(r => Object.assign({}, r, { roomL: "ม." + r.room, _act: `data-act="openStu" data-id="${r.id}" style="cursor:pointer"` }));
+  const amt = rows.reduce((a, r) => a + r.owed, 0); const ri = room ? roomInfo(room) : null;
+  return { title: "รายชื่อนักเรียนที่ค้างค่าบำรุงการศึกษา" + (room ? ` ชั้น ม.${room}` : ""), sheet: "รายชื่อคนค้าง" + (room ? " " + room.replace("/", "-") : ""), portrait: true, sortKey: "owed",
+    sub: `ค้าง ${rows.length} คน รวม ${money(amt)} บาท • ข้อมูล ณ ${thDate(todayISO(), true)} • 2/67 = ภาคเรียนที่ 2 ปีการศึกษา 2567`,
+    cols: [{ k: "roomL", t: "ห้อง", center: 1, w: 70 }, { k: "no", t: "เลขที่", center: 1, w: 60 }, { k: "name", t: "ชื่อ - สกุล", w: 260 }, { k: "owedTxt", t: "ค้างเทอม", w: 260, wrap: 1 }, { k: "owedN", t: "จำนวนเทอม", center: 1, w: 90 }, { k: "owed", t: "ยอดค้าง (บาท)", money: 1, w: 120, cls: () => "red" }],
+    rows, rowCls: r => r.owedN >= 3 ? "hot" : "", total: { name: "รวม", owedN: rows.reduce((a, r) => a + r.owedN, 0), owed: amt },
+    sigs: room ? [{ name: ri.teacher, title: "ครูประจำชั้น" }, { name: D.settings.financeName, title: D.settings.financeTitle }] : [] };
+}
+function mGrid(room) {
+  const C = calc(); const terms = C.terms; const rs = C.rows.filter(r => !room || r.room === room);
+  const cols = [{ k: "no", t: "เลขที่", center: 1, w: 55 }, { k: "name", t: "ชื่อ - สกุล", w: 230 }];
+  terms.forEach(tm => { const k = "t" + termKey(tm.y, tm.t);
+    cols.push({ k, t: termLbl(tm.y, tm.t, true), center: 1, w: 62, fmt: v => v == null ? "-" : v > 0 ? money(v) : "✓", xfmt: v => v == null ? "-" : v > 0 ? v / 100 : "✓", cls: v => v == null ? "na" : v > 0 ? "owe" : "ok" }); });
+  cols.push({ k: "owed", t: "ค้างรวม", money: 1, w: 90, cls: v => v > 0 ? "red" : "" }, { k: "owedN", t: "กี่เทอม", center: 1, w: 60 });
+  const rows = rs.map(r => { const o = { id: r.id, no: r.no, name: (room ? "" : `ม.${r.room} `) + r.name, owed: r.owed, owedN: r.owedN, _act: `data-act="openStu" data-id="${r.id}" style="cursor:pointer"` };
+    r.charges.forEach(c => o["t" + termKey(c.year, c.term)] = Math.max(0, c.owed)); return o; });
+  return { title: `ตารางค่าบำรุงการศึกษารายคน${room ? " ชั้น ม." + room : ""}`, sheet: "รายห้อง " + (room || "ทุกห้อง").replace("/", "-"), sortKey: "grid", sub: "✓ = จ่ายแล้ว • ตัวเลข = ยอดค้าง (บาท) • - = ยังไม่ได้เรียนที่นี่", cols, rows,
+    total: { name: "รวม", owed: rows.reduce((a, r) => a + r.owed, 0) } };
+}
+function mLedger() {
+  const C = calc(); const rows = C.ch.map(c => { const s = C.stu.get(c.studentId) || {}; const p = c.pays[0] || {};
+    return { room: s.room, no: s.no, name: s.name, term: c.term, year: c.year, level: c.level, amount: c.amount, book: c.pays.map(x => x.book).join(", "), rc: c.pays.map(x => x.receiptNo).join(", "), date: c.pays.map(x => x.date ? thDate(x.date) : x.dateText).join(", "), paid: c.paid, owed: c.owed, status: c.status, note: [c.note, c.check && "ต้องตรวจ: " + c.check].filter(Boolean).join(" / ") }; })
+    .sort((a, b) => roomSort(a.room, b.room) || a.no - b.no || a.year - b.year || a.term - b.term);
+  return { title: "ทะเบียนค่าบำรุงการศึกษา (ทุกรายการ)", sheet: "ทะเบียนทุกรายการ", sortKey: "ledger",
+    cols: [{ k: "room", t: "ห้อง", center: 1, w: 55 }, { k: "no", t: "เลขที่", center: 1, w: 50 }, { k: "name", t: "ชื่อ - สกุล", w: 220 }, { k: "term", t: "ภาคเรียน", center: 1, w: 70 }, { k: "year", t: "ปีการศึกษา", center: 1, w: 85 }, { k: "level", t: "ชั้นตอนนั้น", center: 1, w: 80 },
+           { k: "amount", t: "ค่าเทอม", money: 1, w: 80 }, { k: "book", t: "เล่มที่", w: 100 }, { k: "rc", t: "เลขที่", center: 1, w: 60 }, { k: "date", t: "วันที่ชำระ", w: 90 }, { k: "paid", t: "จ่ายแล้ว", money: 1, w: 80 }, { k: "owed", t: "ค้าง", money: 1, w: 80 }, { k: "status", t: "สถานะ", center: 1, w: 80 }, { k: "note", t: "หมายเหตุ", w: 300, wrap: 1 }],
+    rows, total: { name: "รวม", amount: rows.reduce((a, r) => a + r.amount, 0), paid: rows.reduce((a, r) => a + r.paid, 0), owed: rows.reduce((a, r) => a + r.owed, 0) } };
+}
+
+/* ================= หน้าจอ ================= */
+const PAGES = [
+  ["grp", "ใช้งานประจำ"], ["home", "🏠 ภาพรวม"], ["pay", "✏️ รับชำระ"], ["student", "🔍 ค้นหานักเรียน"],
+  ["grp", "รายงาน"], ["grid", "🏫 ยอดค้างรายห้อง"], ["list", "📋 รายชื่อคนค้าง"], ["letters", "✉️ ใบแจ้งผู้ปกครอง"], ["ledger", "🧾 ทะเบียนทุกรายการ"],
+  ["grp", "ดูแลข้อมูล"], ["check", "✅ ตรวจยอด"], ["master", "🗂️ ข้อมูลหลัก"], ["history", "🕘 ประวัติ / ถังขยะ"], ["files", "💾 ไฟล์ข้อมูล / สำรอง"],
+];
+function render() {
+  const a = document.activeElement; const fid = a && a.id; const sel = fid && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
+  const app = $("#app");
+  if (S.mode === "none") { app.innerHTML = pageStart(); const b = banners(); if (b) app.querySelector("main").insertAdjacentHTML("afterbegin", b); return; }
+  const nav = `<nav><h1>📒 ค่าเทอมค้าง</h1>${PAGES.map(([k, t]) => k === "grp" ? `<div class="grp">${t}</div>` : `<button class="${V.page === k ? "on" : ""}" data-act="go" data-p="${k}">${t}</button>`).join("")}
+    <div class="grp">สถานะ</div><div style="padding:0 12px;font-size:16px;color:#cfdbe7">${statusText()}</div>
+    <div style="padding:8px 12px"><button class="btn w s" data-act="undo" title="Ctrl+Z" ${UNDO.length ? "" : "disabled"}>↶ เลิกทำ</button> <button class="btn w s" data-act="redo" title="Ctrl+Y" ${REDO.length ? "" : "disabled"}>↷ ทำซ้ำ</button></div></nav>`;
+  let body = "";
+  try { body = (PAGE_FN[V.page] || pageHome)(); } catch (e) { S.lastErr = e.message; body = `<div class="banner err">เกิดข้อผิดพลาด: ${esc(e.message)}</div>`; console.error(e); }
+  app.innerHTML = nav + `<main>${banners()}${body}</main>`;
+  if (!$("footer")) document.body.insertAdjacentHTML("beforeend", `<footer>รุ่น ${VER} • จัดทำโดย ${AUTHOR}</footer>`);
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
+}
+function statusText() {
+  if (S.mode === "demo") return "🧪 โหมดทดลอง (ไม่บันทึก)";
+  if (S.mode === "local") return `💻 เก็บในเบราว์เซอร์นี้<br>${S.dirty ? "กำลังบันทึก..." : "บันทึกแล้ว"}`;
+  if (S.mode === "folder") return `📁 ${esc(S.dir?.name)}<br>${S.unreadable ? "⚠ อ่านไฟล์ไม่ได้" : S.saving ? "กำลังบันทึก..." : S.dirty ? "รอบันทึก..." : "✓ บันทึกแล้ว " + (S.savedAt ? new Date(S.savedAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) : "")}`;
+  return "";
+}
+function banners() {
+  let h = "";
+  if (S.mode === "demo") h += `<div class="banner info">🧪 <b>โหมดทดลอง</b> ข้อมูลทั้งหมดเป็นข้อมูลสมมติ แก้ไขอะไรก็ไม่บันทึกลงไฟล์ <button class="btn w s" data-act="leave">ออกจากโหมดทดลอง</button></div>`;
+  if (S.unreadable) h += `<div class="banner err">⛔ ${esc(S.unreadable)} <button class="btn w s" data-act="retryRead">ลองอ่านอีกครั้ง</button> <button class="btn w s" data-act="go" data-p="files">กู้คืนจากไฟล์สำรอง</button></div>`;
+  if (UPD.stale) h += `<div class="banner err">⚠ เมื่อ ${new Date(UPD.stale.at).toLocaleString("th-TH")} ได้อัปเดตเป็นรุ่น ${esc(UPD.stale.ver)} ที่ไฟล์ "${esc(UPD.stale.file)}" ในโฟลเดอร์ "${esc(UPD.stale.dir)}" แล้ว แต่หน้าที่เปิดอยู่ยังเป็นรุ่น ${VER} — <b>อาจเปิดไฟล์คนละที่</b> (เช่นจาก Downloads หรือทางลัดเก่า) ให้ปิดหน้านี้แล้วเปิดไฟล์ในโฟลเดอร์นั้น <button class="btn w s" data-act="dismissStale">ไม่ต้องเตือนอีก</button></div>`;
+  else if (UPD.info && verCmp(UPD.info.ver, VER) > 0 && UPD.done !== UPD.info.ver) h += `<div class="banner info">🔔 มีโปรแกรมรุ่นใหม่ ${esc(UPD.info.ver)} <button class="btn s" data-act="showUpd">ดูรายละเอียด / อัปเดต</button></div>`;
+  if (S.dups.length) h += `<div class="banner warn">⚠ Google Drive สร้างไฟล์ซ้ำ: ${S.dups.map(esc).join(", ")} — อาจมีข้อมูลที่แก้จากอีกเครื่อง <button class="btn s" data-act="mergeDups">รวมไฟล์ซ้ำ</button></div>`;
+  if (S.lastErr) h += `<div class="banner err">${esc(S.lastErr)} <button class="btn w s" data-act="saveNow">บันทึกอีกครั้ง</button></div>`;
+  return h;
+}
+function pageStart() {
+  return `<main style="max-width:780px;margin:40px auto"><div class="card" style="padding:26px 30px">
+  <h2 style="color:var(--navy);font-size:34px;margin:0 0 6px">📒 โปรแกรมเช็คค่าเทอมค้าง</h2>
+  <div class="mute">เปิดโฟลเดอร์ของโปรแกรม (โฟลเดอร์ที่ซิงก์กับ Google Drive) เพื่อเริ่มใช้งาน</div><br>
+  ${S.fsOK ? `<div class="row"><button class="btn" style="font-size:24px;padding:10px 24px" data-act="reopen">📁 เปิดโฟลเดอร์${S.pendingName ? ` "${esc(S.pendingName)}"` : "ข้อมูล"}</button>
+     ${S.pendingName ? `<button class="btn w" data-act="pick">เลือกโฟลเดอร์อื่น</button>` : ""}</div>
+     <p class="mute">ครั้งแรก: เลือก <b>โฟลเดอร์หลักของโปรแกรม</b> (ที่มีไฟล์โปรแกรมนี้อยู่) ไม่ใช่โฟลเดอร์ย่อย "${DATADIR}" — โปรแกรมจะสร้างโฟลเดอร์ ${DATADIR}/ ${DATADIR}/${BAKDIR}/ และ ${EXPDIR}/ ให้เอง</p>`
+    : `<div class="banner warn">เบราว์เซอร์นี้เปิดโฟลเดอร์ไม่ได้ (ควรใช้ Chrome หรือ Edge บนคอมพิวเตอร์) ใช้แบบเก็บข้อมูลในเบราว์เซอร์แทนได้ แต่ต้องกดดาวน์โหลดไฟล์ข้อมูลเก็บไว้เอง</div>
+     <button class="btn" style="font-size:22px" data-act="local">💻 ใช้แบบเก็บในเบราว์เซอร์นี้</button>`}
+  <hr style="margin:22px 0;border:0;border-top:1px solid var(--line)">
+  <button class="btn w" data-act="demo">🧪 ลองใช้ด้วยข้อมูลตัวอย่าง</button> ${S.fsOK ? `<button class="btn w" data-act="local">💻 ใช้แบบเก็บในเบราว์เซอร์</button>` : ""}
+  </div></main>`;
+}
+function bars(items, color) {
+  const max = Math.max(1, ...items.map(i => i.v));
+  return `<div class="bars">${items.map(i => `<div class="b"><span>${esc(i.l)}</span><div class="bar" style="width:${Math.max(2, i.v / max * 70)}%;background:${color}"></div><span>${money(i.v)}</span></div>`).join("")}</div>`;
+}
+function pageHome() {
+  const C = calc(); const owe = C.rows.reduce((a, r) => a + r.owed, 0); const due = C.ch.reduce((a, c) => a + c.amount, 0), paid = C.ch.reduce((a, c) => a + c.paid, 0);
+  const nOwe = C.rows.filter(r => r.owed > 0).length; const rs = mRoomSummary(), ys = mYearSummary();
+  const warn = runChecks().filter(x => x.lvl !== "ok");
+  return `<div class="top"><h2>ภาพรวม${D.settings.school ? " — " + esc(D.settings.school) : ""}</h2>
+    <button class="btn w" data-act="printHome">🖨️ พิมพ์สรุปผู้บริหาร</button><button class="btn w" data-act="xlsHome">📥 Excel</button></div>
+  ${warn.length ? `<div class="banner warn">⚠ มีเรื่องที่ควรตรวจ ${warn.length} เรื่อง (${warn.map(w => esc(w.title)).join(" • ")}) <button class="btn s" data-act="go" data-p="check">ไปหน้าตรวจยอด</button></div>` : ""}
+  <div class="kpis"><div class="kpi"><div class="l">ยอดค้างทั้งหมด</div><div class="v red">${money(owe)} <span style="font-size:22px">บาท</span></div></div>
+  <div class="kpi"><div class="l">นักเรียนที่ค้าง</div><div class="v red">${nOwe} <span style="font-size:22px">คน</span></div></div>
+  <div class="kpi"><div class="l">จ่ายครบทุกเทอม</div><div class="v green">${C.rows.length - nOwe} <span style="font-size:22px">คน</span></div></div>
+  <div class="kpi"><div class="l">เก็บได้แล้ว</div><div class="v navy">${due ? (paid / due * 100).toFixed(1) : 0}%</div><div class="mute">${money(paid)} / ${money(due)} บาท</div></div></div>
+  <div class="grid2"><div class="card"><h3 class="navy" style="margin:0 0 6px">แยกตามห้อง</h3>${tableHTML(rs, "roomsum")}<br>${bars(rs.rows.map(r => ({ l: r.room, v: r.amt })), "#c00000")}</div>
+  <div class="card"><h3 class="navy" style="margin:0 0 6px">แยกตามปีการศึกษา</h3>${tableHTML(ys, "yearsum")}<br>${bars(ys.rows.map(r => ({ l: r.y, v: r.owe })), "#7030a0")}</div></div>
+  <div class="mute">หลักการนับ: มีเลขเล่มใบเสร็จ = จ่ายแล้ว • ช่องว่าง = ค้าง • นักเรียนย้ายเข้าทีหลังไม่นับเทอมก่อนย้ายเข้า • กดหัวตารางเพื่อเรียง</div>`;
+}
+function studentPicker(prefix, roomV, stuV) {
+  const C = calc(); const list = C.rows.filter(r => !roomV || r.room === roomV);
+  return `<div class="row"><span>ห้อง</span><select class="big" id="${prefix}Room" data-bind="${prefix}Room"><option value="">ทุกห้อง</option>${C.rooms.map(r => `<option ${r === roomV ? "selected" : ""} value="${r}">ม.${r}</option>`).join("")}</select>
+    <span>ชื่อ</span><select class="big" id="${prefix}Stu" data-bind="${prefix}Stu" style="min-width:330px"><option value="">— เลือกนักเรียน —</option>${list.map(r => `<option value="${r.id}" ${r.id === stuV ? "selected" : ""}>${roomV ? "" : "ม." + r.room + " "}${r.no}. ${esc(r.name)}${r.owed > 0 ? " (ค้าง " + money(r.owed) + ")" : ""}</option>`).join("")}</select></div>`;
+}
+function pageStudent() {
+  const C = calc(); const q = V.q.trim();
+  const hits = q ? C.rows.filter(r => (r.name + " ม." + r.room + " " + r.room).includes(q)).slice(0, 40) : [];
+  let h = `<div class="top"><h2>🔍 ค้นหานักเรียน</h2><button class="btn w" data-act="addStudent">➕ เพิ่มนักเรียน</button></div>
+  <div class="card"><div class="row"><input id="q" class="big" data-bind="q" placeholder="พิมพ์ชื่อ เช่น วรรธนะ" value="${esc(V.q)}" style="width:330px"> <span class="mute">หรือ</span> ${studentPicker("s", V.room, V.stu)}</div>
+  ${hits.length ? `<div style="margin-top:8px">${hits.map(r => `<button class="btn w s" style="margin:2px" data-act="openStu" data-id="${r.id}">ม.${r.room} ${r.no}. ${esc(r.name)}</button>`).join("")}</div>` : q ? `<div class="mute">ไม่พบชื่อที่ตรงกับ "${esc(q)}"</div>` : ""}</div>`;
+  const r = C.rowMap.get(V.stu); if (!r) return h;
+  h += `<div class="card"><div class="row" style="justify-content:space-between"><div><div style="font-size:28px;font-weight:bold">${esc(r.name)}</div>
+    <div class="mute">ม.${r.room} เลขที่ ${r.no} • ${esc(r.s.status)}${r.s.note ? " • " + esc(r.s.note) : ""}</div></div>
+    <div style="text-align:right">${r.owed > 0 ? `<div class="red" style="font-size:34px;font-weight:bold">ค้าง ${money(r.owed)} บาท</div><div>${r.owedN} เทอม: ${esc(r.owedTxt)}</div>` : `<div class="green" style="font-size:30px;font-weight:bold">✅ จ่ายครบทุกเทอม</div>`}</div></div>
+    <div class="row" style="margin-top:8px"><button class="btn g" data-act="goPay" data-id="${r.id}">✏️ รับชำระ</button><button class="btn w" data-act="editStudent" data-id="${r.id}">แก้ไขข้อมูลนักเรียน</button><button class="btn w" data-act="addCharge" data-id="${r.id}">➕ เพิ่มค่าเทอม</button><button class="btn w" data-act="letterOne" data-id="${r.id}">✉️ พิมพ์ใบแจ้ง</button></div></div>
+  <table class="t"><thead><tr><th>ภาคเรียน</th><th>ชั้นตอนนั้น</th><th class="n">ค่าเทอม</th><th>สถานะ</th><th>เล่มที่ / เลขที่</th><th>วันที่ชำระ</th><th class="n">จ่าย</th><th class="n">ค้าง</th><th>หมายเหตุ</th><th></th></tr></thead><tbody>
+  ${r.charges.map(c => { const cls = c.owed > 0 ? "owe" : c.status === "จ่ายเกิน" ? "owe" : "ok";
+    const ps = c.pays.length ? c.pays.map(p => `<div>${esc(p.book)} / ${esc(p.receiptNo)} <button class="btn w s" data-act="editPay" data-id="${p.id}">แก้</button></div>`).join("") : "";
+    return `<tr><td class="c"><b>${termLbl(c.year, c.term)}</b></td><td class="c">${esc(c.level)}</td><td class="n">${money(c.amount)}</td><td class="c ${cls}" style="white-space:nowrap">${c.owed > 0 ? "❌ " : "✅ "}${c.status}</td>
+      <td style="white-space:nowrap">${ps}</td><td style="white-space:nowrap">${c.pays.map(p => p.date ? thDate(p.date) : `<span class="pill y">${esc(p.dateText || "-")}</span>`).join("<br>")}</td><td class="n">${money(c.paid)}</td><td class="n ${c.owed > 0 ? "red" : ""}">${c.owed > 0 ? money(c.owed) : "-"}</td>
+      <td>${esc(c.note)}${c.check ? ` <span class="pill y">ต้องตรวจ: ${esc(c.check)}</span>` : ""}</td>
+      <td style="white-space:nowrap">${c.owed > 0 ? `<button class="btn g s" data-act="payOne" data-id="${c.id}">รับเงิน</button> ` : ""}<button class="btn w s" data-act="editCharge" data-id="${c.id}">แก้</button></td></tr>`; }).join("") || `<tr><td colspan="10" class="c mute">ยังไม่มีรายการค่าเทอม</td></tr>`}
+  </tbody></table>`;
+  return h;
+}
+function lastReceipt() {
+  const ps = [...D.payments].filter(p => p.book).sort((a, b) => (a.updatedAt > b.updatedAt ? 1 : -1)); const p = ps[ps.length - 1];
+  if (!p) return { book: "", next: "" };
+  const n = parseInt(p.receiptNo, 10); return { book: p.book, next: isNaN(n) ? "" : String(n + 1) };
+}
+function pagePay() {
+  const C = calc(); const r = C.rowMap.get(V.payStu);
+  let h = `<div class="top"><h2>✏️ รับชำระ (เด็กมาจ่ายเงิน)</h2></div>
+  <div class="card"><div class="mute" style="margin-bottom:6px">① เลือกนักเรียน</div>${studentPicker("p", V.payRoom, V.payStu)}</div>`;
+  if (!r) return h + `<div class="mute">เลือกนักเรียนก่อน รายการเทอมที่ค้างจะขึ้นมาให้ติ๊ก</div>`;
+  const ow = r.charges.filter(c => c.owed > 0);
+  if (!ow.length) return h + `<div class="banner ok">✅ ${esc(r.name)} จ่ายครบทุกเทอมแล้ว</div>`;
+  const lr = lastReceipt();
+  h += `<div class="card"><div class="mute" style="margin-bottom:6px">② ติ๊กเทอมที่จ่าย และใส่จำนวนเงิน (จ่ายไม่ครบได้)</div>
+  <table class="t"><thead><tr><th>จ่าย</th><th>ภาคเรียน</th><th>ชั้นตอนนั้น</th><th class="n">ค่าเทอม</th><th class="n">ค้างอยู่</th><th>จำนวนเงินที่จ่าย (บาท)</th></tr></thead><tbody>
+  ${ow.map((c, i) => `<tr><td class="c"><input type="checkbox" id="pc_${c.id}" ${i === 0 ? "checked" : ""} style="width:22px;height:22px"></td><td class="c"><b>${termLbl(c.year, c.term)}</b></td><td class="c">${esc(c.level)}</td><td class="n">${money(c.amount)}</td><td class="n red">${money(c.owed)}</td>
+    <td><input id="pa_${c.id}" value="${c.owed / 100}" style="width:130px;text-align:right"></td></tr>`).join("")}</tbody></table></div>
+  <div class="card"><div class="mute" style="margin-bottom:6px">③ ใบเสร็จ (จากเล่มกระดาษ)</div>
+  <div class="form"><label>เล่มที่</label><input id="pBook" value="${esc(lr.book)}" placeholder="ตามที่พิมพ์บนเล่มใบเสร็จ">
+  <label>เลขที่ใบเสร็จ</label><input id="pNo" value="${esc(lr.next)}" placeholder="เช่น 15">
+  <label>วันที่ชำระ (พ.ศ.)</label><input id="pDate" value="${todayTh()}" placeholder="เช่น 8/12/2569">
+  <label>หมายเหตุ</label><input id="pNote"></div>
+  <div class="mute" style="margin-top:4px">เล่มที่/เลขที่ เติมให้จากใบล่าสุดที่บันทึก (เลขที่ +1) ตรวจกับใบเสร็จจริงก่อนบันทึก • ใบเสร็จใบเดียวจ่ายหลายเทอมได้</div>
+  <br><button class="btn g" style="font-size:24px;padding:8px 28px" data-act="savePay">💾 บันทึกการรับเงิน</button></div>`;
+  return h;
+}
+function savePay() {
+  const C = calc(); const r = C.rowMap.get(V.payStu); if (!r) return;
+  const book = $("#pBook").value.trim(), no = $("#pNo").value.trim(), dt = $("#pDate").value.trim(), note = $("#pNote").value.trim();
+  const iso = parseThDate(dt);
+  if (!book || !no) return alert("กรอกเล่มที่และเลขที่ใบเสร็จ");
+  if (!iso) return alert("วันที่ไม่ถูกต้อง ใช้แบบ 8/12/2569");
+  const sel = r.charges.filter(c => c.owed > 0 && $("#pc_" + c.id)?.checked);
+  if (!sel.length) return alert("ติ๊กเทอมที่จ่ายอย่างน้อย 1 เทอม");
+  const items = []; const warn = [];
+  for (const c of sel) { const a = toSt($("#pa_" + c.id).value); if (isNaN(a) || a <= 0) return alert(`จำนวนเงินเทอม ${termLbl(c.year, c.term)} ไม่ถูกต้อง`);
+    if (a > c.owed) warn.push(`เทอม ${termLbl(c.year, c.term)} จ่าย ${money(a)} มากกว่ายอดค้าง ${money(c.owed)} บาท`); items.push([c, a]); }
+  const k = book.replace(/\s/g, "") + "|" + no; const used = D.payments.filter(p => (p.book || "").replace(/\s/g, "") + "|" + p.receiptNo === k);
+  if (used.length) { const u = used.map(p => { const cc = C.ch.find(x => x.id === p.chargeId) || {}; return `${C.stu.get(cc.studentId)?.name} ${termLbl(cc.year, cc.term)}`; }); warn.push(`ใบเสร็จเล่ม ${book} เลขที่ ${no} เคยบันทึกแล้ว: ${u.join(", ")}`); }
+  if (iso > todayISO()) warn.push("วันที่ชำระเป็นวันในอนาคต");
+  if (warn.length && !confirm("ตรวจพบสิ่งผิดปกติ:\n• " + warn.join("\n• ") + "\n\nยืนยันบันทึก?")) return;
+  const es = items.map(([c, a]) => upsert("payments", { id: uid("p"), chargeId: c.id, book, receiptNo: no, date: iso, dateText: "", amount: a, note }));
+  commit(es, `บันทึกรับเงิน ${r.name} ${items.length} เทอม รวม ${money(items.reduce((s, x) => s + x[1], 0))} บาท`);
+}
+function pageGrid() {
+  const C = calc(); const room = V.gridRoom || C.rooms[0] || ""; const m = mGrid(room);
+  const rs = C.rows.filter(r => r.room === room); const ow = rs.filter(r => r.owed > 0);
+  return `<div class="top"><h2>🏫 ยอดค้างรายห้อง</h2><select class="big" id="gRoom" data-bind="gridRoom">${C.rooms.map(r => `<option value="${r}" ${r === room ? "selected" : ""}>ม.${r}</option>`).join("")}</select>
+    <span class="red" style="font-size:24px;font-weight:bold">ค้าง ${ow.length} คน รวม ${money(ow.reduce((a, r) => a + r.owed, 0))} บาท</span>
+    <button class="btn w" data-act="printGrid">🖨️ พิมพ์</button><button class="btn w" data-act="xlsGrid">📥 Excel ห้องนี้</button><button class="btn w" data-act="xlsGridAll">📥 Excel ทุกห้อง</button></div>
+  <div class="mute">${esc(m.sub)} • กดชื่อเพื่อดูรายละเอียด</div>${tableHTML(m, "grid")}`;
+}
+function pageList() {
+  const C = calc(); const m = mOwedList(V.listRoom, V.listMin);
+  return `<div class="top"><h2>📋 รายชื่อคนค้าง</h2>
+    <select class="big" id="lRoom" data-bind="listRoom"><option value="">ทุกห้อง</option>${C.rooms.map(r => `<option value="${r}" ${r === V.listRoom ? "selected" : ""}>ม.${r}</option>`).join("")}</select>
+    <select id="lMin" data-bind="listMin">${[1, 2, 3, 4, 6].map(n => `<option value="${n}" ${+V.listMin === n ? "selected" : ""}>ค้างตั้งแต่ ${n} เทอม</option>`).join("")}</select>
+    <button class="btn w" data-act="printList">🖨️ พิมพ์${V.listRoom ? "" : " (แยกหน้าละห้อง)"}</button><button class="btn w" data-act="xlsList">📥 Excel</button></div>
+  <div class="red" style="font-size:22px;font-weight:bold;margin-bottom:6px">${esc(m.sub.split(" • ")[0])}</div>
+  ${tableHTML(m, "owed")}<div class="mute">แถวสีชมพู = ค้างตั้งแต่ 3 เทอมขึ้นไป • เด็กที่จ่ายครบจะหายจากรายชื่อเอง • กดชื่อเพื่อดูรายละเอียด</div>`;
+}
+function letterHTML(r, due) {
+  const s = D.settings, ri = roomInfo(r.room); const ow = r.charges.filter(c => c.owed > 0);
+  return `<div class="letter"><div class="hd t1">${esc(s.school || "โรงเรียน........................")}</div><div class="hd t2">หนังสือแจ้งค่าบำรุงการศึกษาค้างชำระ</div>
+  <div style="text-align:right">วันที่ ${thDate(todayISO(), true)}</div>
+  <div><b>เรียน</b> ผู้ปกครองของ <b>${esc(r.name)}</b> ชั้น ม.${esc(r.room)} เลขที่ ${r.no}</div>
+  <div style="text-indent:50px">ทางโรงเรียนขอแจ้งให้ทราบว่า นักเรียนยังค้างชำระค่าบำรุงการศึกษา ดังนี้</div>
+  <table><tr><th>ภาคเรียน/ปีการศึกษา</th><th>ชั้น</th><th>จำนวนเงิน (บาท)</th></tr>${ow.map(c => `<tr><td style="text-align:center">${c.term}/${c.year}</td><td style="text-align:center">${esc(c.level)}</td><td style="text-align:right">${money(c.owed)}</td></tr>`).join("")}
+  <tr><th colspan="2">รวม ${ow.length} ภาคเรียน</th><th style="text-align:right">${money(r.owed)}</th></tr></table>
+  <div style="text-indent:50px">จึงเรียนมาเพื่อโปรดทราบ และขอความกรุณาชำระที่ฝ่ายการเงินของโรงเรียน ภายในวันที่ ${due ? esc(due) : "............................................"}</div>
+  <div class="sig"><div>ลงชื่อ .................................<br>(${esc(ri.teacher || "...................................")})<br>ครูประจำชั้น</div><div>ลงชื่อ .................................<br>(${esc(s.financeName || "...................................")})<br>${esc(s.financeTitle)}</div></div>
+  <div class="cut">✂ ตัดตามรอยประ ส่งคืนครูประจำชั้น</div>
+  <div>ข้าพเจ้าผู้ปกครองของ ${esc(r.name)} ม.${esc(r.room)} เลขที่ ${r.no} ได้รับทราบแล้ว</div>
+  <div>☐ จะมาชำระภายในวันที่ ............................ &nbsp; &nbsp; ☐ ขอติดต่อครูประจำชั้น</div>
+  <div style="text-align:center">ลงชื่อ ................................... ผู้ปกครอง &nbsp; โทร ...........................</div></div>`;
+}
+function letterRows() {
+  const C = calc(); if (V.letOnly) return C.rows.filter(r => r.id === V.letOnly && r.owed > 0);
+  const room = V.letRoom || C.rooms[0]; return C.rows.filter(r => r.room === room && r.owed > 0);
+}
+function pageLetters() {
+  const C = calc(); const rows = letterRows();
+  return `<div class="top"><h2>✉️ ใบแจ้งผู้ปกครอง</h2></div>
+  <div class="card row"><span>ห้อง</span><select class="big" id="letRoom" data-bind="letRoom">${C.rooms.map(r => `<option value="${r}" ${r === (V.letRoom || C.rooms[0]) && !V.letOnly ? "selected" : ""}>ม.${r}</option>`).join("")}${V.letOnly ? `<option selected value="">เฉพาะ ${esc(C.rowMap.get(V.letOnly)?.name)}</option>` : ""}</select>
+   <span>ต่อหน้า</span><select id="letPer" data-bind="letPer"><option value="2" ${+V.letPer === 2 ? "selected" : ""}>2 ใบ (ครึ่ง A4)</option><option value="1" ${+V.letPer === 1 ? "selected" : ""}>1 ใบ (เต็ม A4)</option></select>
+   <span>ชำระภายในวันที่</span><input id="letDue" data-bind="letDue" value="${esc(V.letDue)}" placeholder="เว้นว่างไว้เขียนเอง" style="width:200px">
+   <button class="btn" data-act="printLetters" ${rows.length ? "" : "disabled"}>🖨️ พิมพ์ ${rows.length} ใบ</button></div>
+  <div class="mute">ชื่อครูประจำชั้นและเจ้าหน้าที่การเงิน แก้ได้ที่ ข้อมูลหลัก • ตัวอย่างด้านล่างคือใบแรก</div>
+  ${rows.length ? `<div class="letterwrap">${letterHTML(rows[0], V.letDue)}</div>` : `<div class="banner ok">ห้องนี้ไม่มีคนค้าง</div>`}`;
+}
+function pageLedger() {
+  const m = mLedger();
+  return `<div class="top"><h2>🧾 ทะเบียนทุกรายการ</h2><button class="btn w" data-act="xlsLedger">📥 Excel</button><button class="btn w" data-act="xlsAll">📥 Excel รวมทุกรายงาน</button></div>
+  <div class="mute">${m.rows.length} รายการ • กดหัวตารางเพื่อเรียง</div>${tableHTML(m, "ledger")}`;
+}
+function pageCheck() {
+  const cs = runChecks(); const ic = { ok: "✓", wrn: "!", bad: "✗" };
+  return `<div class="top"><h2>✅ ตรวจยอด</h2></div><div class="card">${cs.map(c => `<div class="chk ${c.lvl === "ok" ? "okk" : c.lvl}"><div class="ic">${ic[c.lvl]}</div><div style="flex:1"><b>${esc(c.title)}</b>
+    ${c.lvl !== "ok" && c.fix ? `<div class="mute">วิธีแก้: ${esc(c.fix)}</div>` : ""}
+    ${c.items.length ? `<details ${c.items.length <= 6 ? "open" : ""}><summary>รายการ (${c.items.length})</summary>${c.items.slice(0, 200).map(i => `<div>• ${i.sid ? `<a href="#" data-act="openStu" data-id="${i.sid}">${esc(i.txt)}</a>` : esc(i.txt)}</div>`).join("")}</details>` : ""}</div></div>`).join("")}</div>`;
+}
+const MASTER = {
+  students: { title: "นักเรียน", help: "แก้ชื่อ ห้อง เลขที่ สถานะ ได้ที่นี่ ชื่อจะเปลี่ยนตามทุกหน้า", fields: [
+      { k: "name", t: "ชื่อ - สกุล", req: 1 }, { k: "room", t: "ห้อง (เช่น 3/1)", req: 1 }, { k: "no", t: "เลขที่", num: 1, req: 1 }, { k: "status", t: "สถานะ", opts: STATUS }, { k: "note", t: "หมายเหตุ" }],
+    used: r => D.charges.some(c => c.studentId === r.id) ? "มีรายการค่าเทอมอยู่" : "" },
+  rooms: { title: "ห้องเรียน / ครูประจำชั้น", help: "ชื่อครูประจำชั้นใช้ในใบแจ้งผู้ปกครองและรายชื่อคนค้าง", fields: [{ k: "name", t: "ห้อง (เช่น 3/1)", req: 1 }, { k: "teacher", t: "ครูประจำชั้น" }],
+    used: r => D.students.some(s => s.room === r.name) ? "มีนักเรียนอยู่ในห้องนี้" : "" },
+};
+function pageMaster() {
+  const k = V.mst; const s = D.settings;
+  let h = `<div class="top"><h2>🗂️ ข้อมูลหลัก</h2></div><div class="row" style="margin-bottom:10px">${Object.entries(MASTER).map(([key, m]) => `<button class="btn ${k === key ? "" : "w"}" data-act="mst" data-k="${key}">${m.title}</button>`).join("")}<button class="btn ${k === "settings" ? "" : "w"}" data-act="mst" data-k="settings">โรงเรียน / ผู้ลงนาม</button></div>`;
+  if (k === "settings") {
+    return h + `<div class="card"><div class="form">${[["school", "ชื่อโรงเรียน"], ["financeName", "ชื่อเจ้าหน้าที่การเงิน"], ["financeTitle", "ตำแหน่ง (การเงิน)"], ["directorName", "ชื่อผู้อำนวยการ"], ["directorTitle", "ตำแหน่ง (ผู้อำนวยการ)"]].map(([f, t]) => `<label>${t}</label><input id="set_${f}" value="${esc(s[f])}">`).join("")}</div><br><button class="btn" data-act="saveSettings">💾 บันทึก</button></div>`;
+  }
+  const M = MASTER[k]; const rows = [...D[k]].sort((a, b) => k === "students" ? roomSort(a.room, b.room) || a.no - b.no : roomSort(a.name, b.name));
+  return h + `<div class="mute">${esc(M.help)}</div><div class="row" style="margin:6px 0"><button class="btn g" data-act="mAdd">➕ เพิ่ม${M.title}</button></div>
+  <table class="t"><thead><tr>${M.fields.map(f => `<th>${esc(f.t)}</th>`).join("")}<th></th></tr></thead><tbody>${rows.map(r => `<tr>${M.fields.map(f => `<td>${esc(r[f.k])}</td>`).join("")}<td style="white-space:nowrap"><button class="btn w s" data-act="mEdit" data-id="${r.id}">แก้</button> <button class="btn w s" data-act="mDel" data-id="${r.id}">ลบ</button></td></tr>`).join("")}</tbody></table>`;
+}
+function pageHistory() {
+  const H = [...D.history].reverse(); const per = 100, p = V.hist; const pageItems = H.slice(p * per, p * per + per);
+  const trash = []; const seen = new Set();
+  for (const e of H) { if (seen.has(e.rid)) continue; seen.add(e.rid); if (e.op === "ลบ" && e.before && !D[e.c]?.some(x => x.id === e.rid)) trash.push(e); }
+  return `<div class="top"><h2>🕘 ประวัติ / ถังขยะ</h2><button class="btn w" data-act="undo" ${UNDO.length ? "" : "disabled"}>↶ เลิกทำ (Ctrl+Z)</button><button class="btn w" data-act="redo" ${REDO.length ? "" : "disabled"}>↷ ทำซ้ำ (Ctrl+Y)</button></div>
+  <div class="card"><h3 class="navy" style="margin:0 0 6px">🗑️ ถังขยะ (${trash.length})</h3>${trash.length ? `<table class="t"><thead><tr><th>ลบเมื่อ</th><th>รายการ</th><th></th></tr></thead><tbody>${trash.slice(0, 200).map(e => `<tr><td>${new Date(e.t).toLocaleString("th-TH")}</td><td>${esc(e.desc)}</td><td><button class="btn g s" data-act="restore" data-id="${e.id}">กู้คืน</button></td></tr>`).join("")}</tbody></table>` : `<div class="mute">ไม่มีรายการที่ถูกลบ</div>`}</div>
+  <div class="card"><h3 class="navy" style="margin:0 0 6px">ประวัติการแก้ไข (${H.length})</h3><table class="t"><thead><tr><th>เวลา</th><th>การกระทำ</th><th>รายการ</th><th></th></tr></thead><tbody>
+  ${pageItems.map(e => `<tr><td style="white-space:nowrap">${new Date(e.t).toLocaleString("th-TH")}</td><td class="c">${esc(e.op)}</td><td>${esc(e.desc)}</td><td>${e.before && e.c ? `<button class="btn w s" data-act="histShow" data-id="${e.id}">ดูก่อนแก้</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="4" class="c mute">ยังไม่มีประวัติ</td></tr>`}</tbody></table>
+  <div class="row" style="margin-top:6px">${p > 0 ? `<button class="btn w s" data-act="histPage" data-d="-1">◀ ใหม่กว่า</button>` : ""}${(p + 1) * per < H.length ? `<button class="btn w s" data-act="histPage" data-d="1">เก่ากว่า ▶</button>` : ""}</div></div>`;
+}
+function pageFiles() {
+  const C = calc();
+  let h = `<div class="top"><h2>💾 ไฟล์ข้อมูล / สำรอง</h2></div><div class="card">`;
+  if (S.mode === "folder") h += `<div>📁 เชื่อมกับโฟลเดอร์: <b>${esc(S.dir.name)}</b> → ไฟล์ข้อมูล <b>${DATADIR}/${DATAFILE}</b></div><div class="mute">สำรองอัตโนมัติวันละครั้งที่ ${DATADIR}/${BAKDIR}/ • ไฟล์ Excel ที่ส่งออกอยู่ใน ${EXPDIR}/ • ตรวจการแก้จากเครื่องอื่นทุก 20 วินาที</div>
+    <div class="row" style="margin-top:8px"><button class="btn w" data-act="pick">เปลี่ยนโฟลเดอร์</button><button class="btn w" data-act="showBackups">♻️ กู้คืนจากไฟล์สำรอง</button><button class="btn w" data-act="backupNow">สำรองตอนนี้</button></div>`;
+  else if (S.mode === "local") h += `<div>💻 เก็บข้อมูลในเบราว์เซอร์นี้ (localStorage) — <b>ควรดาวน์โหลดไฟล์ข้อมูลเก็บไว้เป็นระยะ</b></div>`;
+  else if (S.mode === "demo") h += `<div>🧪 โหมดทดลอง — ไม่มีการบันทึก</div>`;
+  h += `<div class="row" style="margin-top:8px"><button class="btn w" data-act="downloadJSON">⬇ ดาวน์โหลดไฟล์ข้อมูล (.json)</button>${S.mode !== "demo" ? `<button class="btn w" data-act="importJSON">⬆ นำเข้าแทนที่ (.json)</button>` : ""}<button class="btn w" data-act="xlsAll">📥 Excel รวมทุกรายงาน</button></div></div>
+  <div class="card"><b>ข้อมูลตอนนี้:</b> นักเรียน ${D.students.length} คน • ห้อง ${C.rooms.length} ห้อง • ค่าเทอม ${D.charges.length} รายการ • รับเงิน ${D.payments.length} รายการ • ประวัติ ${D.history.length} รายการ${D.savedAt ? ` • บันทึกล่าสุด ${new Date(D.savedAt).toLocaleString("th-TH")}` : ""}</div>`;
+  h += `<div class="card"><b>โปรแกรม</b> รุ่น ${VER} • ${UPD.info ? `รุ่นล่าสุดบน GitHub: ${esc(UPD.info.ver)} (${esc(UPD.info.date || "")})` : UPD.err ? `ตรวจรุ่นใหม่ไม่ได้: ${esc(UPD.err)}` : "ยังไม่ได้ตรวจรุ่นใหม่"}
+    <div class="row" style="margin-top:6px"><button class="btn w" data-act="checkUpd">🔄 ตรวจหารุ่นใหม่</button>${UPD.info && verCmp(UPD.info.ver, VER) > 0 ? `<button class="btn g" data-act="showUpd">⬇ อัปเดตเป็นรุ่น ${esc(UPD.info.ver)}</button>` : ""}</div>
+    <div class="mute">โปรแกรมตรวจรุ่นใหม่ทุกครั้งที่เปิด • ไฟล์รุ่นเดิมถูกสำรองไว้ที่ ${PROGBAK}/ ก่อนอัปเดตเสมอ</div></div>`;
+  if (!D.students.length && S.mode !== "demo") h += `<div class="banner info">ยังไม่มีข้อมูล — กด <b>"นำเข้าแทนที่ (.json)"</b> แล้วเลือกไฟล์ <b>ค่าเทอมค้าง.json</b> ที่ได้รับมา (หรือวางไฟล์นั้นไว้ในโฟลเดอร์ ${DATADIR}/ แล้วเปิดโปรแกรมใหม่)</div>`;
+  return h;
+}
+const PAGE_FN = { home: pageHome, student: pageStudent, pay: pagePay, grid: pageGrid, list: pageList, letters: pageLetters, ledger: pageLedger, check: pageCheck, master: pageMaster, history: pageHistory, files: pageFiles };
+
+/* ================= หน้าต่างลอย ================= */
+function modal(html) { const o = $("#overlay"); o.innerHTML = `<div class="modal">${html}</div>`; o.classList.add("on"); setTimeout(() => o.querySelector("input,select")?.focus(), 30); }
+function closeModal() { const o = $("#overlay"); o.classList.remove("on"); o.innerHTML = ""; }
+function formModal(title, fields, rec, onSave, extra) {
+  modal(`<h3>${esc(title)}</h3><div class="form">${fields.map(f => `<label>${esc(f.t)}${f.req ? " *" : ""}</label>${f.opts ? `<select id="f_${f.k}">${f.opts.map(o => `<option ${String(rec[f.k]) === String(o) ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${f.k}" value="${esc(rec[f.k] ?? "")}" ${f.ph ? `placeholder="${esc(f.ph)}"` : ""}>`}`).join("")}</div>
+  ${extra || ""}<br><div class="row"><button class="btn" id="mSave">💾 บันทึก</button><button class="btn w" data-act="close">ยกเลิก</button></div>`);
+  $("#mSave").onclick = () => { const v = {}; for (const f of fields) { let x = $("#f_" + f.k).value.trim(); if (f.req && !x) return alert(`กรอก "${f.t}"`); if (f.num) { x = Number(x); if (isNaN(x)) return alert(`"${f.t}" ต้องเป็นตัวเลข`); } v[f.k] = x; } if (onSave(v) !== false) closeModal(); };
+}
+function editStudent(id) {
+  const r = D.students.find(s => s.id === id) || { id: uid("s"), name: "", room: V.room || "", no: "", status: "เรียนอยู่", note: "" };
+  formModal(id ? "แก้ไขข้อมูลนักเรียน" : "เพิ่มนักเรียน", MASTER.students.fields, r, v => {
+    v.room = v.room.replace(/^ม\.?/, "").trim(); if (!/^\d+\/\d+$/.test(v.room)) { alert("ห้องต้องเป็นแบบ 3/1"); return false; }
+    const dupl = D.students.find(s => s.id !== r.id && s.room === v.room && s.no === v.no);
+    if (dupl && !confirm(`ม.${v.room} เลขที่ ${v.no} มีแล้ว (${dupl.name}) บันทึกต่อไหม?`)) return false;
+    const es = [upsert("students", Object.assign({}, r, v))];
+    if (!D.rooms.some(x => x.name === v.room)) es.push(upsert("rooms", { id: uid("r"), name: v.room, teacher: "" }));
+    V.stu = r.id; commit(es, "บันทึกแล้ว");
+  });
+}
+function editCharge(id, studentId) {
+  const c = D.charges.find(x => x.id === id) || { id: uid("c"), studentId, year: 2569, term: 1, amount: 0, level: "", note: "", check: "" };
+  const rec = Object.assign({}, c, { amount: c.amount / 100 });
+  formModal(id ? "แก้ไขรายการค่าเทอม" : "เพิ่มรายการค่าเทอม", [{ k: "year", t: "ปีการศึกษา (พ.ศ.)", num: 1, req: 1 }, { k: "term", t: "ภาคเรียน", opts: [1, 2] }, { k: "amount", t: "ค่าเทอม (บาท)", num: 1, req: 1 }, { k: "level", t: "ชั้นตอนนั้น (เช่น ม.1/2)" }, { k: "note", t: "หมายเหตุ" }, { k: "check", t: "ต้องตรวจ (ลบออกเมื่อตรวจแล้ว)" }], rec, v => {
+    v.term = +v.term; v.amount = Math.round(v.amount * 100);
+    if (v.year < 2500) { alert("ปีการศึกษาเป็น พ.ศ. เช่น 2569"); return false; }
+    if (D.charges.some(x => x.id !== c.id && x.studentId === c.studentId && x.year === v.year && x.term === v.term)) { alert(`มีค่าเทอม ${v.term}/${v.year} ของนักเรียนคนนี้แล้ว`); return false; }
+    commit([upsert("charges", Object.assign({}, c, v))], "บันทึกแล้ว");
+  }, id ? `<br><button class="btn r s" id="mDelC">ลบรายการค่าเทอมนี้</button>` : "");
+  const b = $("#mDelC"); if (b) b.onclick = () => {
+    const ps = D.payments.filter(p => p.chargeId === id);
+    if (!confirm(`ลบค่าเทอม ${termLbl(c.year, c.term)}${ps.length ? ` และรายการรับเงิน ${ps.length} รายการของเทอมนี้` : ""}? (กู้คืนได้ที่ถังขยะ)`)) return;
+    const es = ps.map(p => removeRec("payments", p.id)); es.push(removeRec("charges", id)); closeModal(); commit(es, "ลบแล้ว");
+  };
+}
+function editPay(id) {
+  const p = D.payments.find(x => x.id === id); if (!p) return;
+  const rec = Object.assign({}, p, { amount: p.amount / 100, dateTh: p.date ? (() => { const [y, m, d] = p.date.split("-").map(Number); return `${d}/${m}/${y + 543}`; })() : p.dateText });
+  formModal("แก้ไขรายการรับเงิน", [{ k: "book", t: "เล่มที่" }, { k: "receiptNo", t: "เลขที่ใบเสร็จ" }, { k: "dateTh", t: "วันที่ชำระ (เช่น 8/12/2569)" }, { k: "amount", t: "จำนวนเงิน (บาท)", num: 1, req: 1 }, { k: "note", t: "หมายเหตุ" }], rec, v => {
+    const iso = parseThDate(v.dateTh); if (v.dateTh && !iso && !confirm("อ่านวันที่ไม่ออก จะเก็บเป็นข้อความตามที่พิมพ์ไว้ ตกลงไหม?")) return false;
+    const n = Object.assign({}, p, { book: v.book, receiptNo: v.receiptNo, date: iso, dateText: iso ? "" : v.dateTh, amount: Math.round(v.amount * 100), note: v.note });
+    commit([upsert("payments", n)], "บันทึกแล้ว");
+  }, `<br><button class="btn r s" id="mDelP">ลบรายการรับเงินนี้ (เทอมนี้จะกลับเป็นค้าง)</button>`);
+  $("#mDelP").onclick = () => { if (!confirm("ลบรายการรับเงินนี้? (กู้คืนได้ที่ถังขยะ)")) return; closeModal(); commit([removeRec("payments", id)], "ลบแล้ว"); };
+}
+
+/* ================= การกดปุ่ม (event delegation) ================= */
+const ACT = {
+  checkUpd: () => checkUpdate(true), showUpd: () => showUpdateOffer(), doUpd: () => doUpdate(), dlUpd: () => downloadUpdate(),
+  skipUpd: () => { UPD.skipped = true; closeModal(); render(); }, dismissStale: () => { localStorage.removeItem("feeapp-updated"); UPD.stale = null; render(); },
+  go: e => { V.page = e.dataset.p; V.letOnly = ""; render(); window.scrollTo(0, 0); },
+  pick: () => pickFolder(), reopen: () => reopenFolder(), local: () => startLocal(), demo: () => startDemo(),
+  leave: () => { S.mode = "none"; D = emptyData(); CALC = null; init(); },
+  retryRead: () => pullFromDisk(true).then(render), mergeDups: () => mergeDups(), saveNow: () => saveNow(),
+  undo: () => undo(), redo: () => redo(), close: () => closeModal(),
+  sort: e => { const t = e.dataset.t, k = e.dataset.k; const s = V.sort[t]; V.sort[t] = s && s.k === k ? { k, d: -s.d } : { k, d: 1 }; render(); },
+  openStu: (e, ev) => { ev.preventDefault(); const r = calc().rowMap.get(e.dataset.id); if (!r) return; V.stu = r.id; V.room = r.room; V.page = "student"; render(); window.scrollTo(0, 0); },
+  goPay: e => { const r = calc().rowMap.get(e.dataset.id); V.payStu = r.id; V.payRoom = r.room; V.page = "pay"; render(); },
+  payOne: e => { const c = D.charges.find(x => x.id === e.dataset.id); const r = calc().rowMap.get(c.studentId); V.payStu = r.id; V.payRoom = r.room; V.page = "pay"; render();
+    calc().rowMap.get(r.id).charges.filter(x => x.owed > 0).forEach(x => { const b = $("#pc_" + x.id); if (b) b.checked = x.id === c.id; }); },
+  savePay: () => savePay(),
+  addStudent: () => editStudent(null), editStudent: e => editStudent(e.dataset.id),
+  addCharge: e => editCharge(null, e.dataset.id), editCharge: e => editCharge(e.dataset.id), editPay: e => editPay(e.dataset.id),
+  letterOne: e => { V.letOnly = e.dataset.id; V.page = "letters"; render(); },
+  printLetters: () => { const rows = letterRows(); const per = +V.letPer;
+    $("#print").innerHTML = rows.map((r, i) => `<div class="${per === 2 ? "half" : ""}">${letterHTML(r, V.letDue)}</div>${(i + 1) % per === 0 && i < rows.length - 1 ? '<div class="pb"></div>' : ""}`).join("");
+    $("#pstyle")?.remove(); const ps = document.createElement("style"); ps.id = "pstyle"; ps.textContent = "@page{size:A4 portrait;margin:8mm 12mm}" + (per === 2 ? ".letter{font-size:15.5px;line-height:1.3;padding:0 10px}.letter .t1{font-size:17px}.letter .t2{font-size:19px}.sig{margin-top:4px}" : ""); document.head.appendChild(ps); setTimeout(() => window.print(), 50); },
+  printList: () => { const C = calc(); const ms = V.listRoom ? [mOwedList(V.listRoom, V.listMin)] : C.rooms.map(r => mOwedList(r, V.listMin)).filter(m => m.rows.length); printModels(ms); },
+  xlsList: () => { const C = calc(); exportModels(V.listRoom ? [mOwedList(V.listRoom, V.listMin)] : [mOwedList("", V.listMin), ...C.rooms.map(r => mOwedList(r, V.listMin))], "รายชื่อคนค้าง"); },
+  printGrid: () => printModels([mGrid(V.gridRoom || calc().rooms[0])]),
+  xlsGrid: () => exportModels([mGrid(V.gridRoom || calc().rooms[0])], "ยอดค้างรายห้อง-" + (V.gridRoom || calc().rooms[0]).replace("/", "-")),
+  xlsGridAll: () => exportModels(calc().rooms.map(r => mGrid(r)), "ยอดค้างรายห้อง-ทุกห้อง"),
+  printHome: () => { const s = D.settings; const rs = mRoomSummary(), ys = mYearSummary(); rs.portrait = ys.portrait = true;
+    const C = calc(); const owe = C.rows.reduce((a, r) => a + r.owed, 0);
+    $("#print").innerHTML = `<h2 style="text-align:center;margin:0">สรุปค่าบำรุงการศึกษาค้างชำระ</h2><div style="text-align:center">${esc(s.school)} • ข้อมูล ณ ${thDate(todayISO(), true)}</div><br>
+      <div>ยอดค้างทั้งหมด <b>${money(owe)}</b> บาท • นักเรียนที่ค้าง <b>${C.rows.filter(r => r.owed > 0).length}</b> คน จาก ${C.rows.length} คน</div><br>
+      <b>1) แยกตามห้อง</b>${tableHTML(rs)}<br><b>2) แยกตามปีการศึกษา</b>${tableHTML(ys)}<br>${bars(rs.rows.map(r => ({ l: r.room, v: r.amt })), "#888")}
+      <div class="sig" style="margin-top:40px"><div>ลงชื่อ .................................<br>(${esc(s.financeName || "..................................")})<br>${esc(s.financeTitle)}</div><div>ลงชื่อ .................................<br>(${esc(s.directorName || "..................................")})<br>${esc(s.directorTitle)}</div></div>`;
+    $("#pstyle")?.remove(); const ps = document.createElement("style"); ps.id = "pstyle"; ps.textContent = "@page{size:A4 portrait;margin:15mm}"; document.head.appendChild(ps); setTimeout(() => window.print(), 50); },
+  xlsHome: () => exportModels([mRoomSummary(), mYearSummary()], "ภาพรวม"),
+  xlsLedger: () => exportModels([mLedger()], "ทะเบียนทุกรายการ"),
+  xlsAll: () => { const C = calc(); exportModels([mRoomSummary(), mYearSummary(), mOwedList("", 1), ...C.rooms.map(r => mGrid(r)), mLedger()], "รายงานรวม"); },
+  mst: e => { V.mst = e.dataset.k; render(); },
+  mAdd: () => V.mst === "students" ? editStudent(null) : formModal("เพิ่มห้อง", MASTER.rooms.fields, { id: uid("r"), name: "", teacher: "" }, v => { v.name = v.name.replace(/^ม\.?/, ""); if (D.rooms.some(r => r.name === v.name)) { alert("มีห้องนี้แล้ว"); return false; } commit([upsert("rooms", Object.assign({ id: uid("r") }, v))], "เพิ่มแล้ว"); }),
+  mEdit: e => { if (V.mst === "students") return editStudent(e.dataset.id); const r = D.rooms.find(x => x.id === e.dataset.id);
+    formModal("แก้ไขห้อง", MASTER.rooms.fields, r, v => { v.name = v.name.replace(/^ม\.?/, ""); const es = [upsert("rooms", Object.assign({}, r, v))];
+      if (v.name !== r.name) D.students.filter(s => s.room === r.name).forEach(s => es.push(upsert("students", Object.assign({}, s, { room: v.name })))); commit(es, "บันทึกแล้ว"); }); },
+  mDel: e => { const k = V.mst, r = D[k].find(x => x.id === e.dataset.id); const u = MASTER[k].used(r); if (u) return alert("ลบไม่ได้: " + u);
+    if (confirm("ลบ " + describe(k, r) + "? (กู้คืนได้ที่ถังขยะ)")) commit([removeRec(k, r.id)], "ลบแล้ว"); },
+  saveSettings: () => { const s = Object.assign({}, D.settings); for (const f of ["school", "financeName", "financeTitle", "directorName", "directorTitle"]) s[f] = $("#set_" + f).value.trim(); upsert("settings", s); CALC = null; render(); queueSave(); toast("บันทึกแล้ว"); },
+  restore: e => { const h = D.history.find(x => x.id === e.dataset.id); if (!h) return;
+    if (h.c === "payments" && !D.charges.some(c => c.id === h.before.chargeId)) return alert("กู้คืนค่าเทอมของรายการนี้ก่อน");
+    if (h.c === "charges" && !D.students.some(s => s.id === h.before.studentId)) return alert("กู้คืนนักเรียนคนนี้ก่อน");
+    commit([upsert(h.c, h.before, "กู้คืน: " + h.desc)], "กู้คืนแล้ว"); },
+  histShow: e => { const h = D.history.find(x => x.id === e.dataset.id); modal(`<h3>ก่อนแก้ไข</h3><pre style="white-space:pre-wrap;font-size:15px">${esc(JSON.stringify(h.before, null, 1))}</pre><h3>หลังแก้ไข</h3><pre style="white-space:pre-wrap;font-size:15px">${esc(JSON.stringify(h.after, null, 1))}</pre><button class="btn w" data-act="close">ปิด</button>`); },
+  histPage: e => { V.hist = Math.max(0, V.hist + +e.dataset.d); render(); },
+  downloadJSON: () => download(`ค่าเทอมค้าง-${stamp()}.json`, new Blob([JSON.stringify(D, null, 1)], { type: "application/json" })),
+  importJSON: () => importReplace(),
+  backupNow: async () => { await backupCurrent("สำรองเอง"); toast("สำรองแล้วที่ " + DATADIR + "/" + BAKDIR); },
+  showBackups: async () => { const l = await listBackups(); modal(`<h3>กู้คืนจากไฟล์สำรอง</h3>${l.length ? l.slice(0, 60).map(n => `<div class="row" style="justify-content:space-between;border-bottom:1px solid #eee;padding:3px 0"><span>${esc(n)}</span><button class="btn w s" data-act="restoreBak" data-n="${esc(n)}">กู้คืนไฟล์นี้</button></div>`).join("") : "<div class='mute'>ยังไม่มีไฟล์สำรอง</div>"}<br><button class="btn w" data-act="close">ปิด</button>`); },
+  restoreBak: e => restoreBackup(e.dataset.n),
+};
+document.addEventListener("click", ev => { const e = ev.target.closest("[data-act]"); if (!e || e.disabled) return; const f = ACT[e.dataset.act]; if (f) f(e, ev); });
+document.addEventListener("change", ev => {
+  const e = ev.target; const b = e.dataset && e.dataset.bind; if (!b) return;
+  if (b === "sRoom") { V.room = e.value; V.stu = ""; } else if (b === "sStu") { V.stu = e.value; V.q = ""; }
+  else if (b === "pRoom") { V.payRoom = e.value; V.payStu = ""; } else if (b === "pStu") V.payStu = e.value;
+  else if (b === "letRoom") { V.letRoom = e.value; V.letOnly = ""; } else if (b !== "q" && b !== "letDue") V[b] = e.value;
+  render();
+});
+document.addEventListener("input", ev => { const e = ev.target; if (e.dataset && (e.dataset.bind === "q" || e.dataset.bind === "letDue")) { V[e.dataset.bind] = e.value; if (e.dataset.bind === "q") render(); } });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && $("#overlay").classList.contains("on")) return closeModal();
+  const tag = (document.activeElement || {}).tagName; if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undo(); }
+  else if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "y" || (ev.key.toLowerCase() === "z" && ev.shiftKey))) { ev.preventDefault(); redo(); }
+});
+window.addEventListener("afterprint", () => { $("#print").innerHTML = ""; });
+window.addEventListener("error", e => { S.lastErr = "ข้อผิดพลาด: " + e.message; });
+
+/* ================= เริ่มต้น ================= */
+async function init() {
+  S.mode = "none"; staleCheck(); if (!UPD.info) setTimeout(() => checkUpdate(false), 1500);
+  if (S.fsOK) { try { const h = await IDB.get("dir"); if (h) { S.pendingName = h.name; if ((await h.queryPermission({ mode: "readwrite" })) === "granted") return openFolder(h); } } catch (e) {} }
+  render();
+}
+init();
+</script>
+</body>
+</html>
